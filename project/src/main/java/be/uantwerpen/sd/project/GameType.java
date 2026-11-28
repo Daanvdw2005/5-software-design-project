@@ -9,7 +9,7 @@ public class GameType {
     private String description = "Default template Must change it";
 
     public GameType(){
-
+        // For the default values
     }
 
     public GameType(String name, int minPlayers,int maxPlayers,ScoringRule scoringRule,String description){

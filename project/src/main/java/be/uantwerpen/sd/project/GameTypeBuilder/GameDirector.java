@@ -1,5 +1,7 @@
 package be.uantwerpen.sd.project.GameTypeBuilder;
 
+import be.uantwerpen.sd.project.GameType;
+
 public class GameDirector {
     private final GameTypeBuilder builder;
 
@@ -7,11 +9,21 @@ public class GameDirector {
         this.builder = builder;
     }
 
-    public void constructChess(){
-        // TODO implement builder
+    public GameType constructChess(){
+        builder.buildName();
+        builder.buildMinPlayers();
+        builder.buildMaxPlayers();
+        builder.buildScoringRule();
+        builder.buildDescription();
+        return builder.buildGameType();
     }
-    public void constructMonopoly(){
-        // TODO implement builder
+    public GameType constructMonopoly(){
+        builder.buildName();
+        builder.buildMinPlayers();
+        builder.buildMaxPlayers();
+        builder.buildScoringRule();
+        builder.buildDescription();
+        return builder.buildGameType();
     }
     public void constructCustom(){
         // TODO implement builder
