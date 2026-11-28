@@ -1,7 +1,5 @@
 package be.uantwerpen.sd.project;
 
-import java.security.PublicKey;
-
 public class GameType {
     private int id;
     private String name = "Default template Must change it";

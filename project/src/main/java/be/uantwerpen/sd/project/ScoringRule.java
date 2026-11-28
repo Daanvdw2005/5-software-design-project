@@ -1,9 +1,9 @@
 package be.uantwerpen.sd.project;
 
 public class ScoringRule {
-    private int winPoints;
-    private int drawPoints;
-    private int lossPoints;
+    private final int winPoints;
+    private final int drawPoints;
+    private final int lossPoints;
 
     public ScoringRule(int winPoints,int drawPoints,int lossPoints){
         this.winPoints = winPoints;
