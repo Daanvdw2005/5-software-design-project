@@ -2,6 +2,8 @@ package be.uantwerpen.sd.project.repository;
 
 import be.uantwerpen.sd.project.GameType;
 import be.uantwerpen.sd.project.Player;
+
+//TODO: controleer de Tournament implementation.
 import be.uantwerpen.sd.project.Tournament;
 
 import java.util.ArrayList;
