@@ -1,0 +1,94 @@
+package be.uantwerpen.sd.project;
+
+import be.uantwerpen.sd.project.repository.Repository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+public class RepositoryUTest {
+
+    private Repository repository;
+
+    @BeforeEach
+    public void setUp() {
+        repository = Repository.getInstance();
+        //clean singleton state before test
+        for (Player p : repository.findAllPlayers()){
+            repository.removePlayer(p);
+        }
+
+        for (GameType gt : repository.findAllGameTypes()) {
+            repository.removeGameType(gt);
+        }
+
+        for (Tournament t : repository.findAllTournaments()) {
+            repository.removeTournament(t);
+        }
+    }
+
+    @Test
+    void testSingletonReturnsSameInstance() {
+        Repository instance1 = Repository.getInstance();
+        Repository instance2 = Repository.getInstance();
+        assertSame(instance1, instance2, "Repository should always return the exact same instance");
+    }
+
+    @Test
+    void testAddAndRemovePlayers(){
+        Player player = new Player("Alice", 5, "Chess enthusiast", 24);
+        repository.addPlayer(player);
+
+        List<Player> players = repository.findAllPlayers();
+        assertEquals(1, players.size());
+        assertTrue(players.contains(player));
+
+        repository.removePlayer(player);
+        assertTrue(repository.findAllPlayers().isEmpty());
+    }
+
+    @Test
+    void testFindAllPlayersReturnsDefensiveCopy() {
+        Player player = new Player("Bob", 3, "Beginner", 20);
+        repository.addPlayer(player);
+
+        // Modifying the returned list should not affect internal Repository data
+        List<Player> copy = repository.findAllPlayers();
+        copy.clear();
+
+        assertEquals(1, repository.findAllPlayers().size());
+    }
+//TODO: bekijk deze testcase na implementatie van gameType en Tournamant.
+
+//    @Test
+//    void testAddAndRemoveGameType() {
+//        ScoringRule rule = new ScoringRule(3, 1, 0);
+//        GameType chess = new GameType("1", "Chess", 2, 2, rule, "Classic board game");
+//        repository.addGameType(chess);
+//
+//        assertEquals(1, repository.findAllGameTypes().size());
+//        assertEquals("Chess", repository.findAllGameTypes().get(0).getName());
+//
+//        repository.removeGameType(chess);
+//        assertTrue(repository.findAllGameTypes().isEmpty());
+//    }
+//
+//    @Test
+//    void testAddFindByIdAndRemoveTournament() {
+//        ScoringRule rule = new ScoringRule(3, 1, 0);
+//        GameType chess = new GameType("1", "Chess", 2, 2, rule, "Classic board game");
+//        Tournament tournament = new Tournament("t-100", "Spring Open", chess, 5, LocalDate.now(), "Annual tournament");
+//
+//        repository.addTournament(tournament);
+//
+//        assertEquals(1, repository.findAllTournaments().size());
+//        assertEquals(tournament, repository.findTournamentById("t-100"));
+//        assertNull(repository.findTournamentById("unknown-id"));
+//        assertNull(repository.findTournamentById(null));
+//
+//        repository.removeTournament(tournament);
+//        assertTrue(repository.findAllTournaments().isEmpty());
+//    }
+}
