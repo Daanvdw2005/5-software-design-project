@@ -13,6 +13,7 @@ Base package: `be.uantwerpen.sd.project` · Startklasse: `ViewApp`
    - Acties: toevoegen, bekijken, bewerken, verwijderen (globaal beheer + toevoegen aan toernooi)
 2. **Game Types beheren (`GameType`)**
    - Velden: `id`, `name`, `minPlayers`, `maxPlayers` (per match), `scoringRule` (punten voor winst / gelijkspel / verlies), `description`
+   - Aangemaakt via `GameType.Builder`, omdat de puntenverdeling en het spelersaantal per speltype kunnen afwijken (met veilige defaults zoals `3/1/0`)
    - Minstens **2 voorgedefinieerde game types** bij opstart (bv. *Chess* 2–2 spelers, *Monopoly* 2–4 spelers)
    - Acties: selecteren, aanmaken, bekijken, bewerken, verwijderen
 3. **Tournaments beheren (`Tournament`)**
@@ -31,7 +32,7 @@ Base package: `be.uantwerpen.sd.project` · Startklasse: `ViewApp`
   1. **MVC** (`model`, `view`, `controller`)
   2. **Singleton, thread-safe** (`TournamentRepository` met holder-idiom)
   3. **Observer** (buiten MVC: `Match` → `MatchObserver` → `StandingsCalculator`)
-  4. **Builder** (`Tournament.Builder`)
+  4. **Builder** (`GameType.Builder` en `Tournament.Builder`)
   5. **Strategy** (`PairingStrategy` en `ScoringStrategy`)
 - **UML-diagrammen in `docs/`:**
   1. **Use Case Diagram** (alle actoren + hoofd-use-cases)
@@ -58,7 +59,7 @@ De multi-module Maven-repo staat klaar (`pom.xml` + `project/pom.xml` met Java 2
 
 ```text
 project/src/main/java/be/uantwerpen/sd/project/
-├── model/        Player, GameType, ScoringRule, Tournament (+ Builder), Round, Match, Standing
+├── model/        Player, GameType (+ Builder), ScoringRule, Tournament (+ Builder), Round, Match, Standing
 ├── pairing/      PairingStrategy, RoundRobinPairing, RandomPairing
 ├── scoring/      ScoringStrategy, StandardScoring
 ├── standings/    MatchObserver, StandingsCalculator
@@ -74,7 +75,7 @@ project/src/main/java/be/uantwerpen/sd/project/
 
 | Onderdeel | Persoon A (Structuur, Data & CRUD) | Persoon B (Spelverloop, Scoring & Logica) |
 | --- | --- | --- |
-| **Domein & Data** | `Player`, `GameType`, `ScoringRule`, `Tournament` (+ `Builder`), `TournamentRepository` (Singleton + 2 predefined `GameType`s) | `Match`, `Round`, `Standing`, `PairingStrategy` (`RoundRobin`, `Random`), `ScoringStrategy`, `MatchObserver`, `StandingsCalculator` |
+| **Domein & Data** | `Player`, `GameType` (+ `Builder`), `ScoringRule`, `Tournament` (+ `Builder`), `TournamentRepository` (Singleton + 2 predefined `GameType`s) | `Match`, `Round`, `Standing`, `PairingStrategy` (`RoundRobin`, `Random`), `ScoringStrategy`, `MatchObserver`, `StandingsCalculator` |
 | **GUI (MVC)** | `MainView`/`MainController`, `PlayersView`/`Controller`, `GameTypesView`/`Controller`, `TournamentView`/`Controller` | `RoundView`/`RoundController`, `StandingsView` |
 | **Patterns** | MVC, Singleton, Builder | Strategy, Observer |
 | **UML & Docs** | Use Case Diagram, Volledig Klassendiagram, mini-diagrammen (MVC/Singleton/Builder), `CREDITS.md` | Sequence Diagram (Observer), mini-diagrammen (Strategy/Observer), `LLM_QUESTIONS.md`, pattern-uitleg |
@@ -142,7 +143,7 @@ public interface ScoringStrategy {
 **2. Daarna ieder zijn eigen weg (thuis, op eigen feature branch)**
 - **Persoon A (`feature/core-models-singleton`):**
   - `Player` (`name`, `skillLevel`, `description`, `age` + `equals`/`hashCode` op `id`)
-  - `GameType` & `ScoringRule` (`name`, `minPlayers`, `maxPlayers`, `scoringRule`, `description`)
+  - `GameType` & `ScoringRule` met `GameType.Builder` (`name`, `minPlayers`, `maxPlayers`, `winPoints`/`drawPoints`/`lossPoints` met defaults bv. `3/1/0`, `description`)
   - `Tournament` met `Tournament.Builder` + stubs voor `nextRound()`, `getRounds()`, `getStandings()`, `getStandingsAfterRound(int)`
   - `TournamentRepository` (thread-safe Singleton, met opslag voor tournaments, players, gameTypes + 2 voorgedefinieerde `GameType`s bij initialisatie)
   - Leeg hoofdvenster (`MainView` + `MainController`) gekoppeld aan `ViewApp`
