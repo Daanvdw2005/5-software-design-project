@@ -11,6 +11,7 @@ import java.util.List;
 public class Repository {
     private static volatile Repository uniqueInstance;
 
+    // Shared collections: controllers and views
     private final List<Player> players;
     private final List<GameType> gameTypes;
     private final List<Tournament> tournaments;
@@ -22,6 +23,7 @@ public class Repository {
         this.tournaments = new ArrayList<>();
     }
 
+    //initializes and returns the single shared Repository instance (singleton)
     public static Repository getInstance(){{
         if(uniqueInstance == null){
             synchronized (Repository.class){
@@ -46,6 +48,7 @@ public class Repository {
         }
     }
 
+    // Returns a copy
     public List<Player> findAllPlayers(){
         return new ArrayList<>(players);
     }
@@ -63,6 +66,7 @@ public class Repository {
         }
     }
 
+    // Returns a copy
     public List<GameType> findAllGameTypes(){
         return new ArrayList<>(gameTypes);
     }
@@ -78,6 +82,7 @@ public class Repository {
         tournaments.remove(tournament);
     }
 
+    // Returns a copy
     public List<Tournament> findAllTournaments() {
         return new ArrayList<>(tournaments);
     }
