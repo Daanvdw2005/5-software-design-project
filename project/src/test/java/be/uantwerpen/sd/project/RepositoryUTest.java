@@ -23,10 +23,10 @@ public class RepositoryUTest {
         for (GameType gt : repository.findAllGameTypes()) {
             repository.removeGameType(gt);
         }
-
-        for (Tournament t : repository.findAllTournaments()) {
-            repository.removeTournament(t);
-        }
+// TODO: terugzetten na merge van Tournament.
+//        for (Tournament t : repository.findAllTournaments()) {
+//            repository.removeTournament(t);
+//        }
     }
 
     @Test
