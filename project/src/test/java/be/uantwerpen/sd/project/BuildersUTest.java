@@ -5,7 +5,7 @@ import be.uantwerpen.sd.project.GameTypeBuilder.MonopolyBuilder;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-public class BuildersUTests {
+public class BuildersUTest {
 
     @Test
     void buildGameType_returnsChessConfiguration() {
