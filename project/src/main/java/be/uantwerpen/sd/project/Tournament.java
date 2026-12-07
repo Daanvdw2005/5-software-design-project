@@ -12,8 +12,8 @@ public class Tournament {
     private LocalDate date;
     private String description;
     private List<Player> players = new ArrayList<>();
-    private List<Round> rounds = new ArrayList<>(); // TODO create rounds variable
-    private PairingStrategy pairingStrategy; // TODO create PairingStrategy variable
+    private List<Round> rounds = new ArrayList<>();
+    // TODO create PairingStrategy variable  private PairingStrategy pairingStrategy;
     private boolean tournamentState; // 0 for ongoing, 1 for finished
 
 
@@ -32,47 +32,22 @@ public class Tournament {
     public void setDescription(String description) {
         this.description = description;
     }
-    public void setPairingStrategy(PairingStrategy pairingStrategy) {
-        this.pairingStrategy = pairingStrategy;
-    }
+    // TODO public void setPairingStrategy(PairingStrategy pairingStrategy) {
+    //    this.pairingStrategy = pairingStrategy;
+    // }
 
     public String addPlayer(Player player){
-        if (player == null){
-            return "Player cannot be null";
-        }
-        if (this.players.contains(player)){
-            // checks if the player is in the list
-            // no double players
-            return "Player " + player.getName() + " has already been added";
-        }
-        this.players.add(player);
-        return "Player " + player.getName() + " has been added";
+        return ListUtils.addItem(this.players,player,"Player",true);
     }
     public String removePlayer(Player player) {
-        if (player == null){
-            return "Player cannot be null";
-        }
-        if (this.players.remove(player)) {
-            return "Removed player " + player.getName();
-        }
-        return "Player " + player.getName() + " not found";
+        return ListUtils.removeItem(this.players,player,"Player");
     }
 
     public String addRound(Round round){
-        try {
-            // can have double rounds so no check
-            this.rounds.add(round);
-            return "Round has been added";
-        }
-        catch (Exception e){
-            return "Round could not be added";
-        }
+        return ListUtils.addItem(this.rounds,round,"Round",false);
     }
     public String removeRound(Round round) {
-        if (this.rounds.remove(round)) {
-            return "Removed round";
-        }
-        return "Round could not be found";
+        return ListUtils.removeItem(this.rounds,round,"Round");
     }
 
     public int getId() {
@@ -99,9 +74,9 @@ public class Tournament {
     public List<Round> getRounds() {
         return new ArrayList<>(this.rounds);
     }
-    public PairingStrategy getPairingStrategy() {
-        return this.pairingStrategy;
-    }
+    // TODO public PairingStrategy getPairingStrategy() {
+    //    return this.pairingStrategy;
+    // }
     public boolean getTournamentState() {
         return this.tournamentState;
     }
