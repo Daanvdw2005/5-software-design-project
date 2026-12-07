@@ -63,6 +63,20 @@ public class Repository {
         }
     }
 
+    public void updatePlayer(Player player) {
+        if (player == null) {
+            return; // same behaviour as addPlayer/removePlayer
+        }
+        for (int i = 0; i < players.size(); i++) {
+            if (players.get(i).getId().equals(player.getId())) {
+                players.set(i, player);
+                fire(RepositoryEvent.PLAYER_UPDATED);
+                return; // found: stop the method here
+            }
+        }
+        throw new IllegalArgumentException("Player with id " + player.getId() + " does not exist");
+    }
+
     public void removePlayer(Player player) {
         if (player != null && players.remove(player)) {
             fire(RepositoryEvent.PLAYER_REMOVED);

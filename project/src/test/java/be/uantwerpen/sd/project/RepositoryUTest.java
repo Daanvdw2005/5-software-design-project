@@ -1,9 +1,12 @@
 package be.uantwerpen.sd.project;
 
 import be.uantwerpen.sd.project.repository.Repository;
+import be.uantwerpen.sd.project.repository.RepositoryEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.beans.PropertyChangeListener;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -50,6 +53,27 @@ public class RepositoryUTest {
     }
 
     @Test
+    void testUpdatePlayer() {
+        Player player = new Player("Alice", 5, "Chess enthusiast", 24);
+        repository.addPlayer(player);
+
+        player.setName("Alicia");
+        repository.updatePlayer(player);
+
+        List<Player> players = repository.findAllPlayers();
+        assertEquals(1, players.size(), "Update should not add a second player");
+        assertEquals("Alicia", players.get(0).getName());
+    }
+
+    @Test
+    void testUpdateUnknownPlayerThrows() {
+        Player player = new Player("Alice", 5, "Chess enthusiast", 24);
+
+        assertThrows(IllegalArgumentException.class, () -> repository.updatePlayer(player));
+        assertTrue(repository.findAllPlayers().isEmpty(), "Failed update should not add the player");
+    }
+
+    @Test
     void testFindAllPlayersReturnsDefensiveCopy() {
         Player player = new Player("Bob", 3, "Beginner", 20);
         repository.addPlayer(player);
@@ -60,6 +84,29 @@ public class RepositoryUTest {
 
         assertEquals(1, repository.findAllPlayers().size());
     }
+
+    @Test
+    void testUpdatePlayerNotifiesListeners() {
+        List<Object> events = new ArrayList<>();
+        PropertyChangeListener listener = evt -> events.add(evt.getNewValue());
+
+        repository.addPropertyChangeListener(listener);
+        try {
+            Player player = new Player("Alice", 5, "Chess enthusiast", 24);
+            repository.addPlayer(player);
+            player.setName("Alicia");
+
+            repository.updatePlayer(player);
+
+            assertEquals(2, events.size(), "Expected exactly two events: ADDED and UPDATED");
+            assertEquals(RepositoryEvent.PLAYER_ADDED, events.get(0));
+            assertEquals(RepositoryEvent.PLAYER_UPDATED, events.get(events.size() - 1),
+                    "The view should be notified when a player is updated");
+        } finally {
+            repository.removePropertyChangeListener(listener);
+        }
+    }
+
 //TODO: bekijk deze testcase na implementatie van gameType en Tournamant.
 
 //    @Test
