@@ -1,7 +1,11 @@
 package be.uantwerpen.sd.project;
 
+import java.util.Objects;
+import java.util.UUID;
+
 public class GameType {
-    private int id;
+    // set here so both constructors (also the one the builders use) get a unique id
+    private final String id = UUID.randomUUID().toString();
     private String name = "Default template Must change it";
     private int minPlayers = 2;
     private int maxPlayers = 4;
@@ -13,7 +17,6 @@ public class GameType {
     }
 
     public GameType(String name, int minPlayers,int maxPlayers,ScoringRule scoringRule,String description){
-        // TODO get the for GameType ID
         this.name = name;
         this.minPlayers = minPlayers;
         this.maxPlayers = maxPlayers;
@@ -21,7 +24,19 @@ public class GameType {
         this.description = description;
     }
 
-    public int getId() {
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        GameType gameType = (GameType) o;
+        return Objects.equals(id, gameType.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(id);
+    }
+
+    public String getId() {
         return id;
     }
     public String getName() {

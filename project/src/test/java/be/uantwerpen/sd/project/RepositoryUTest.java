@@ -107,21 +107,58 @@ public class RepositoryUTest {
         }
     }
 
-//TODO: bekijk deze testcase na implementatie van gameType en Tournamant.
+    @Test
+    void testAddAndRemoveGameType() {
+        ScoringRule rule = new ScoringRule(3, 1, 0);
+        GameType chess = new GameType("Chess", 2, 2, rule, "Classic board game");
+        repository.addGameType(chess);
 
-//    @Test
-//    void testAddAndRemoveGameType() {
-//        ScoringRule rule = new ScoringRule(3, 1, 0);
-//        GameType chess = new GameType("1", "Chess", 2, 2, rule, "Classic board game");
-//        repository.addGameType(chess);
-//
-//        assertEquals(1, repository.findAllGameTypes().size());
-//        assertEquals("Chess", repository.findAllGameTypes().get(0).getName());
-//
-//        repository.removeGameType(chess);
-//        assertTrue(repository.findAllGameTypes().isEmpty());
-//    }
-//
+        assertEquals(1, repository.findAllGameTypes().size());
+        assertEquals("Chess", repository.findAllGameTypes().get(0).getName());
+
+        repository.removeGameType(chess);
+        assertTrue(repository.findAllGameTypes().isEmpty());
+    }
+
+    @Test
+    void testUpdateGameType() {
+        GameType chess = new GameType("Chess", 2, 2, new ScoringRule(3, 1, 0), "Classic board game");
+        repository.addGameType(chess);
+
+        chess.setName("Speed Chess");
+        repository.updateGameType(chess);
+
+        List<GameType> gameTypes = repository.findAllGameTypes();
+        assertEquals(1, gameTypes.size(), "Update should not add a second game type");
+        assertEquals("Speed Chess", gameTypes.get(0).getName());
+    }
+
+    @Test
+    void testUpdateUnknownGameTypeThrows() {
+        GameType chess = new GameType("Chess", 2, 2, new ScoringRule(3, 1, 0), "Classic board game");
+
+        assertThrows(IllegalArgumentException.class, () -> repository.updateGameType(chess));
+        assertTrue(repository.findAllGameTypes().isEmpty(), "Failed update should not add the game type");
+    }
+
+    @Test
+    void testUpdateGameTypeNotifiesListeners() {
+        List<Object> events = new ArrayList<>();
+        PropertyChangeListener listener = evt -> events.add(evt.getNewValue());
+
+        repository.addPropertyChangeListener(listener);
+        try {
+            GameType chess = new GameType("Chess", 2, 2, new ScoringRule(3, 1, 0), "Classic board game");
+            repository.addGameType(chess);
+            repository.updateGameType(chess);
+
+            assertEquals(List.of(RepositoryEvent.GAMETYPE_ADDED, RepositoryEvent.GAMETYPE_UPDATED), events);
+        } finally {
+            repository.removePropertyChangeListener(listener);
+        }
+    }
+
+//TODO: bekijk deze testcase na implementatie van Tournament.
 //    @Test
 //    void testAddFindByIdAndRemoveTournament() {
 //        ScoringRule rule = new ScoringRule(3, 1, 0);

@@ -96,6 +96,20 @@ public class Repository {
         }
     }
 
+    public void updateGameType(GameType gameType) {
+        if (gameType == null) {
+            return; // same behaviour as addGameType/removeGameType
+        }
+        for (int i = 0; i < gameTypes.size(); i++) {
+            if (gameTypes.get(i).getId().equals(gameType.getId())) {
+                gameTypes.set(i, gameType);
+                fire(RepositoryEvent.GAMETYPE_UPDATED);
+                return; // found: stop the method here
+            }
+        }
+        throw new IllegalArgumentException("GameType with id " + gameType.getId() + " does not exist");
+    }
+
     public void removeGameType(GameType gameType) {
         if (gameType != null && gameTypes.remove(gameType)) {
             fire(RepositoryEvent.GAMETYPE_REMOVED);
