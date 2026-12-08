@@ -2,6 +2,10 @@ package be.uantwerpen.sd.project.repository;
 
 import be.uantwerpen.sd.project.GameType;
 import be.uantwerpen.sd.project.Player;
+import be.uantwerpen.sd.project.GameTypeBuilder.ChessBuilder;
+import be.uantwerpen.sd.project.GameTypeBuilder.GameDirector;
+import be.uantwerpen.sd.project.GameTypeBuilder.GameTypeBuilder;
+import be.uantwerpen.sd.project.GameTypeBuilder.MonopolyBuilder;
 // TODO: terugzetten na merge van Tournament (import, veld, constructor en methodes hieronder).
 //import be.uantwerpen.sd.project.Tournament;
 
@@ -27,6 +31,7 @@ public class Repository {
         this.players = new ArrayList<>();
         this.gameTypes = new ArrayList<>();
 //        this.tournaments = new ArrayList<>();
+        loadDefaultGameTypes();
     }
 
     //initializes and returns the single shared Repository instance (singleton)
@@ -119,6 +124,16 @@ public class Repository {
     // Returns a copy
     public List<GameType> findAllGameTypes() {
         return new ArrayList<>(gameTypes);
+    }
+
+    // Adds the predefined game types (Chess and Monopoly), built with the Builder pattern.
+    // Called once when the Repository is created, so they are available at startup.
+    public void loadDefaultGameTypes() {
+        GameTypeBuilder[] builders = {new ChessBuilder(), new MonopolyBuilder()};
+        for (GameTypeBuilder builder : builders) {
+            new GameDirector(builder).constructGame();
+            addGameType(builder.buildGameType());
+        }
     }
 
 //    //tournament methods-----------------------------------------------------------

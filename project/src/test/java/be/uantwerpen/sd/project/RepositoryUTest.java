@@ -158,6 +158,35 @@ public class RepositoryUTest {
         }
     }
 
+    @Test
+    void testLoadDefaultGameTypesAddsChessAndMonopoly() {
+        // setUp() removed everything, so only the defaults are in the list after loading them
+        repository.loadDefaultGameTypes();
+
+        List<GameType> gameTypes = repository.findAllGameTypes();
+        assertEquals(2, gameTypes.size());
+
+        GameType chess = gameTypes.get(0);
+        assertEquals("Chess", chess.getName());
+        assertEquals(2, chess.getMinPlayers());
+        assertEquals(2, chess.getMaxPlayers());
+
+        GameType monopoly = gameTypes.get(1);
+        assertEquals("Monopoly", monopoly.getName());
+        assertEquals(2, monopoly.getMinPlayers());
+        assertEquals(4, monopoly.getMaxPlayers());
+    }
+
+    @Test
+    void testLoadDefaultGameTypesCreatesNewObjectsEachTime() {
+        repository.loadDefaultGameTypes();
+        repository.loadDefaultGameTypes();
+
+        List<GameType> gameTypes = repository.findAllGameTypes();
+        assertEquals(4, gameTypes.size());
+        assertNotEquals(gameTypes.get(0), gameTypes.get(2), "Each call builds new game types with their own id");
+    }
+
 //TODO: bekijk deze testcase na implementatie van Tournament.
 //    @Test
 //    void testAddFindByIdAndRemoveTournament() {
