@@ -5,6 +5,10 @@ import be.uantwerpen.sd.project.repository.Repository;
 
 import java.util.List;
 
+import static be.uantwerpen.sd.project.controller.InputValidator.normalize;
+import static be.uantwerpen.sd.project.controller.InputValidator.parseNonNegative;
+import static be.uantwerpen.sd.project.controller.InputValidator.requireName;
+
 // Controller (MVC): takes the raw input from the view, validates it and changes the model (Repository).
 public class PlayerController {
     private final Repository repository;
@@ -19,7 +23,7 @@ public class PlayerController {
 
     // Input comes in as text from the text fields, so parsing and validation happen here.
     public Player addPlayer(String name, String skillLevelText, String description, String ageText) {
-        String validName = validateName(name);
+        String validName = requireName(name);
         int skillLevel = parseNonNegative(skillLevelText, "Skill level");
         int age = parseNonNegative(ageText, "Age");
 
@@ -33,7 +37,7 @@ public class PlayerController {
             throw new IllegalArgumentException("Select a player to edit");
         }
         // validate everything first, so a wrong field does not leave the player half-updated
-        String validName = validateName(name);
+        String validName = requireName(name);
         int skillLevel = parseNonNegative(skillLevelText, "Skill level");
         int age = parseNonNegative(ageText, "Age");
 
@@ -53,30 +57,5 @@ public class PlayerController {
 
     public List<Player> getPlayers() {
         return repository.findAllPlayers();
-    }
-
-    //Validation helpers------------------------------------------------------------
-    private String validateName(String name) {
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Name cannot be empty");
-        }
-        return name.trim();
-    }
-
-    private int parseNonNegative(String text, String fieldName) {
-        int value;
-        try {
-            value = Integer.parseInt(text == null ? "" : text.trim());
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(fieldName + " must be a whole number");
-        }
-        if (value < 0) {
-            throw new IllegalArgumentException(fieldName + " cannot be negative");
-        }
-        return value;
-    }
-
-    private String normalize(String description) {
-        return description == null ? "" : description.trim();
     }
 }

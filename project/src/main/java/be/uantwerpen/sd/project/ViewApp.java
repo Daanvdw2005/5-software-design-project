@@ -1,7 +1,9 @@
 package be.uantwerpen.sd.project;
 
+import be.uantwerpen.sd.project.controller.GameTypeController;
 import be.uantwerpen.sd.project.controller.PlayerController;
 import be.uantwerpen.sd.project.repository.Repository;
+import be.uantwerpen.sd.project.view.GameTypesView;
 import be.uantwerpen.sd.project.view.PlayersView;
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -11,16 +13,20 @@ import javafx.stage.Stage;
 
 public class ViewApp extends Application {
     private PlayersView playersView;
+    private GameTypesView gameTypesView;
 
     @Override
     public void start(Stage stage) {
         Repository repository = Repository.getInstance();
         playersView = new PlayersView(new PlayerController(repository), repository);
+        gameTypesView = new GameTypesView(new GameTypeController(repository), repository);
 
-        // one tab per part of the app; Game Types, Tournaments, ... get added here later
+        // one tab per part of the app; Tournaments, Rounds, ... get added here later
         Tab playersTab = new Tab("Players", playersView);
         playersTab.setClosable(false);
-        TabPane tabs = new TabPane(playersTab);
+        Tab gameTypesTab = new Tab("Game Types", gameTypesView);
+        gameTypesTab.setClosable(false);
+        TabPane tabs = new TabPane(playersTab, gameTypesTab);
 
         stage.setTitle("Board Game Tournament Manager");
         stage.setScene(new Scene(tabs, 800, 500));
@@ -30,6 +36,7 @@ public class ViewApp extends Application {
     @Override
     public void stop() {
         playersView.dispose();
+        gameTypesView.dispose();
     }
 
     public static void main(String[] args) {
