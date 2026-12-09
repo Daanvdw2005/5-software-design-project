@@ -1,11 +1,13 @@
 package be.uantwerpen.sd.project;
 
+import be.uantwerpen.sd.project.PairingStrat.RoundRobinPairing;
 import be.uantwerpen.sd.project.repository.Repository;
 import be.uantwerpen.sd.project.repository.RepositoryEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.beans.PropertyChangeListener;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,10 +28,9 @@ public class RepositoryUTest {
         for (GameType gt : repository.findAllGameTypes()) {
             repository.removeGameType(gt);
         }
-// TODO: terugzetten na merge van Tournament.
-//        for (Tournament t : repository.findAllTournaments()) {
-//            repository.removeTournament(t);
-//        }
+        for (Tournament t : repository.findAllTournaments()) {
+            repository.removeTournament(t);
+        }
     }
 
     @Test
@@ -187,21 +188,75 @@ public class RepositoryUTest {
         assertNotEquals(gameTypes.get(0), gameTypes.get(2), "Each call builds new game types with their own id");
     }
 
-//TODO: bekijk deze testcase na implementatie van Tournament.
-//    @Test
-//    void testAddFindByIdAndRemoveTournament() {
-//        ScoringRule rule = new ScoringRule(3, 1, 0);
-//        GameType chess = new GameType("1", "Chess", 2, 2, rule, "Classic board game");
-//        Tournament tournament = new Tournament("t-100", "Spring Open", chess, 5, LocalDate.now(), "Annual tournament");
-//
-//        repository.addTournament(tournament);
-//
-//        assertEquals(1, repository.findAllTournaments().size());
-//        assertEquals(tournament, repository.findTournamentById("t-100"));
-//        assertNull(repository.findTournamentById("unknown-id"));
-//        assertNull(repository.findTournamentById(null));
-//
-//        repository.removeTournament(tournament);
-//        assertTrue(repository.findAllTournaments().isEmpty());
-//    }
+    private Tournament createTournament(String name) {
+        GameType chess = new GameType("Chess", 2, 2, new ScoringRule(3, 1, 0), "Classic board game");
+        return new Tournament.Builder()
+                .name(name)
+                .gameType(chess)
+                .numberOfRounds(5)
+                .date(LocalDate.now())
+                .description("Annual tournament")
+                .pairingStrategy(new RoundRobinPairing())
+                .build();
+    }
+
+    @Test
+    void testAddFindByIdAndRemoveTournament() {
+        Tournament tournament = createTournament("Spring Open");
+
+        repository.addTournament(tournament);
+
+        assertEquals(1, repository.findAllTournaments().size());
+        assertEquals(tournament, repository.findTournamentById(tournament.getId()));
+        assertNull(repository.findTournamentById("unknown-id"));
+        assertNull(repository.findTournamentById(null));
+
+        repository.removeTournament(tournament);
+        assertTrue(repository.findAllTournaments().isEmpty());
+    }
+
+    @Test
+    void testAddTournamentNullIsIgnored() {
+        repository.addTournament(null);
+        assertTrue(repository.findAllTournaments().isEmpty());
+    }
+
+    @Test
+    void testUpdateTournament() {
+        Tournament tournament = createTournament("Spring Open");
+        repository.addTournament(tournament);
+
+        tournament.setName("Summer Open");
+        repository.updateTournament(tournament);
+
+        Tournament stored = repository.findTournamentById(tournament.getId());
+        assertEquals("Summer Open", stored.getName());
+        assertEquals(1, repository.findAllTournaments().size());
+    }
+
+    @Test
+    void testUpdateUnknownTournamentThrows() {
+        Tournament tournament = createTournament("Not stored");
+        assertThrows(IllegalArgumentException.class, () -> repository.updateTournament(tournament));
+    }
+
+    @Test
+    void testTournamentEventsAreFired() {
+        List<RepositoryEvent> events = new ArrayList<>();
+        PropertyChangeListener listener = evt -> events.add((RepositoryEvent) evt.getNewValue());
+        repository.addPropertyChangeListener(listener);
+        try {
+            Tournament tournament = createTournament("Spring Open");
+            repository.addTournament(tournament);
+            repository.updateTournament(tournament);
+            repository.removeTournament(tournament);
+            repository.removeTournament(tournament); // not in the list anymore: no event
+
+            assertEquals(List.of(RepositoryEvent.TOURNAMENT_ADDED,
+                    RepositoryEvent.TOURNAMENT_UPDATED,
+                    RepositoryEvent.TOURNAMENT_REMOVED), events);
+        } finally {
+            repository.removePropertyChangeListener(listener);
+        }
+    }
 }

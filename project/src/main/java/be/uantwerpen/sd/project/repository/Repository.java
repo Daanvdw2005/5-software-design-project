@@ -6,8 +6,7 @@ import be.uantwerpen.sd.project.GameTypeBuilder.ChessBuilder;
 import be.uantwerpen.sd.project.GameTypeBuilder.GameDirector;
 import be.uantwerpen.sd.project.GameTypeBuilder.GameTypeBuilder;
 import be.uantwerpen.sd.project.GameTypeBuilder.MonopolyBuilder;
-// TODO: terugzetten na merge van Tournament (import, veld, constructor en methodes hieronder).
-//import be.uantwerpen.sd.project.Tournament;
+import be.uantwerpen.sd.project.Tournament;
 
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
@@ -21,7 +20,7 @@ public class Repository {
     // Shared collections: controllers and views
     private final List<Player> players;
     private final List<GameType> gameTypes;
-//    private final List<Tournament> tournaments;
+    private final List<Tournament> tournaments;
 
     // Observer: views register here and get notified when the data changes
     private final PropertyChangeSupport pcs = new PropertyChangeSupport(this);
@@ -30,7 +29,7 @@ public class Repository {
     private Repository() {
         this.players = new ArrayList<>();
         this.gameTypes = new ArrayList<>();
-//        this.tournaments = new ArrayList<>();
+        this.tournaments = new ArrayList<>();
         loadDefaultGameTypes();
     }
 
@@ -136,31 +135,48 @@ public class Repository {
         }
     }
 
-//    //tournament methods-----------------------------------------------------------
-//    public void addTournament(Tournament tournament){
-//        if (tournament != null){
-//            tournaments.add(tournament);
-//        }
-//    }
-//
-//    public void removeTournament(Tournament tournament) {
-//        tournaments.remove(tournament);
-//    }
-//
-//    // Returns a copy
-//    public List<Tournament> findAllTournaments() {
-//        return new ArrayList<>(tournaments);
-//    }
-//
-//    public Tournament findTournamentById(String id) {
-//        if (id == null) {
-//            return null;
-//        }
-//        for (Tournament tournament : tournaments) {
-//            if (id.equals(tournament.getId())) {
-//                return tournament;
-//            }
-//        }
-//        return null;
-//    }
+    //tournament methods-----------------------------------------------------------
+    public void addTournament(Tournament tournament){
+        if (tournament != null){
+            tournaments.add(tournament);
+            fire(RepositoryEvent.TOURNAMENT_ADDED);
+        }
+    }
+
+    public void updateTournament(Tournament tournament) {
+        if (tournament == null) {
+            return; // same behaviour as addTournament/removeTournament
+        }
+        for (int i = 0; i < tournaments.size(); i++) {
+            if (tournaments.get(i).getId().equals(tournament.getId())) {
+                tournaments.set(i, tournament);
+                fire(RepositoryEvent.TOURNAMENT_UPDATED);
+                return; // found: stop the method here
+            }
+        }
+        throw new IllegalArgumentException("Tournament with id " + tournament.getId() + " does not exist");
+    }
+
+    public void removeTournament(Tournament tournament) {
+        if (tournament != null && tournaments.remove(tournament)) {
+            fire(RepositoryEvent.TOURNAMENT_REMOVED);
+        }
+    }
+
+    // Returns a copy
+    public List<Tournament> findAllTournaments() {
+        return new ArrayList<>(tournaments);
+    }
+
+    public Tournament findTournamentById(String id) {
+        if (id == null) {
+            return null;
+        }
+        for (Tournament tournament : tournaments) {
+            if (id.equals(tournament.getId())) {
+                return tournament;
+            }
+        }
+        return null;
+    }
 }
