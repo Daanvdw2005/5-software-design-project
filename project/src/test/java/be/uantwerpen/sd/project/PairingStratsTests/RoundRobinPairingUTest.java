@@ -106,57 +106,57 @@ class RoundRobinPairingUTest {
     }
 
     @Test
-    void nonDivisibleAmount_padsToFullGroups() {
+    void nonDivisibleAmount_onlyFullGroups() {
         PairingResult result = strategy.getPairedPlayers(createPlayers(7), 3);
 
-        // 7 spelers + 2 dummies = 9 -> 3 groepen van 3
-        assertEquals(3, result.groups().size());
+        // 7 spelers -> 2 groepen van 3, 1 speler krijgt een bye
+        assertEquals(2, result.groups().size());
         for (List<Player> group : result.groups()) {
             assertEquals(3, group.size());
         }
-        assertEquals(9, flatten(result).size());
+        assertEquals(1, result.byes().size());
     }
 
     @Test
-    void nonDivisibleAmount_keepsAllRealPlayers() {
+    void nonDivisibleAmount_everyRealPlayerInGroupOrBye() {
         List<Player> players = createPlayers(7);
 
-        List<Player> flat = flatten(strategy.getPairedPlayers(players, 3));
+        PairingResult result = strategy.getPairedPlayers(players, 3);
+        List<Player> all = new ArrayList<>(flatten(result));
+        all.addAll(result.byes());
 
-        assertTrue(flat.containsAll(players));
+        assertEquals(7, all.size());
+        assertTrue(all.containsAll(players));
     }
 
     @Test
-    void nonDivisibleAmount_addsCorrectNumberOfDummies() {
+    void nonDivisibleAmount_noDummyPlayersAdded() {
         List<Player> players = createPlayers(7);
-
-        List<Player> flat = flatten(strategy.getPairedPlayers(players, 3));
-
-        long dummies = flat.stream().filter(p -> !players.contains(p)).count();
-        assertEquals(2, dummies);
-    }
-
-    @Test
-    void nonDivisibleAmount_oneMissingPlayer_addsOneDummy() {
-        List<Player> players = createPlayers(5);
 
         PairingResult result = strategy.getPairedPlayers(players, 3);
 
-        // 5 -> 6 spelers, 2 groepen
-        assertEquals(2, result.groups().size());
-        assertEquals(6, flatten(result).size());
+        assertTrue(players.containsAll(flatten(result)));
+        assertTrue(players.containsAll(result.byes()));
     }
 
     @Test
-    void fewerPlayersThanGroupSize_createsOnePaddedGroup() {
+    void nonDivisibleAmount_lastPlayersGetBye() {
+        List<Player> players = createPlayers(8);
+
+        PairingResult result = strategy.getPairedPlayers(players, 3);
+
+        assertEquals(List.of(players.get(6), players.get(7)), result.byes());
+    }
+
+    @Test
+    void fewerPlayersThanGroupSize_everyoneGetsBye() {
         List<Player> players = createPlayers(2);
 
         PairingResult result = strategy.getPairedPlayers(players, 4);
 
         assertTrue(result.hasLeftover());
-        assertEquals(1, result.groups().size());
-        assertEquals(4, result.groups().get(0).size());
-        assertTrue(result.groups().get(0).containsAll(players));
+        assertTrue(result.groups().isEmpty());
+        assertEquals(players, result.byes());
     }
 
     @Test

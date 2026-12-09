@@ -23,6 +23,6 @@ public class NoPairing implements PairingStrategy {
         for (int i = 0; i < groupAmount; i++) {
             pairedPlayers.get(i).add(copyPlayers.get(i));
         }
-        return new PairingResult(pairedPlayers,false);
+        return new PairingResult(pairedPlayers, List.of());
     }
 }

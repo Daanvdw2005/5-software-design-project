@@ -21,28 +21,20 @@ public class RoundRobinPairing implements PairingStrategy {
             throw new IllegalArgumentException("Group size must be positive.");
         }
 
-        List<Player> copyPlayers = new ArrayList<>(players);
-        int remainder = copyPlayers.size() % groupSize;
-        boolean leftover = remainder != 0;
-
-        if (leftover) {
-            int missing = groupSize - remainder;
-            for (int i = 0; i < missing; i++) {
-                copyPlayers.add(new Player("No Player", 0, "No Player available", 0));
-            }
-        }
-
-        int n = copyPlayers.size();
-        int groupAmount = n / groupSize;
+        int groupAmount = players.size() / groupSize;
+        int playing = groupAmount * groupSize;
 
         List<List<Player>> pairedPlayers = new ArrayList<>(groupAmount);
         for (int g = 0; g < groupAmount; g++) {
             pairedPlayers.add(new ArrayList<>(groupSize));
         }
-        for (int i = 0; i < n; i++) {
-            pairedPlayers.get(i % groupAmount).add(copyPlayers.get(i));
+        for (int i = 0; i < playing; i++) {
+            pairedPlayers.get(i % groupAmount).add(players.get(i));
         }
 
-        return new PairingResult(pairedPlayers, leftover);
+        // players that do not fit in a full group get a bye this round
+        List<Player> byes = new ArrayList<>(players.subList(playing, players.size()));
+
+        return new PairingResult(pairedPlayers, byes);
     }
 }

@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Random;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -96,45 +97,71 @@ class RandomPairingUTest {
     }
 
     @Test
-    void nonDivisibleAmount_padsToFullGroups() {
+    void nonDivisibleAmount_onlyFullGroups() {
         PairingResult result = strategy.getPairedPlayers(createPlayers(7), 3);
 
-        // 7 spelers + 2 dummies = 9 -> 3 groepen van 3
-        assertEquals(3, result.groups().size());
+        // 7 spelers -> 2 groepen van 3, 1 speler krijgt een bye
+        assertEquals(2, result.groups().size());
         for (List<Player> group : result.groups()) {
             assertEquals(3, group.size());
         }
+        assertEquals(1, result.byes().size());
     }
 
     @Test
-    void nonDivisibleAmount_keepsAllRealPlayers() {
+    void nonDivisibleAmount_everyRealPlayerInGroupOrBye() {
         List<Player> players = createPlayers(7);
 
-        List<Player> flat = flatten(strategy.getPairedPlayers(players, 3));
+        PairingResult result = strategy.getPairedPlayers(players, 3);
+        List<Player> all = new ArrayList<>(flatten(result));
+        all.addAll(result.byes());
 
-        assertTrue(flat.containsAll(players));
+        assertEquals(7, all.size());
+        assertEquals(7, new HashSet<>(all).size());
+        assertTrue(all.containsAll(players));
     }
 
     @Test
-    void nonDivisibleAmount_addsCorrectNumberOfDummies() {
+    void nonDivisibleAmount_noDummyPlayersAdded() {
         List<Player> players = createPlayers(7);
 
-        List<Player> flat = flatten(strategy.getPairedPlayers(players, 3));
+        PairingResult result = strategy.getPairedPlayers(players, 3);
 
-        long dummies = flat.stream().filter(p -> !players.contains(p)).count();
-        assertEquals(2, dummies);
+        assertTrue(players.containsAll(flatten(result)));
+        assertTrue(players.containsAll(result.byes()));
     }
 
     @Test
-    void fewerPlayersThanGroupSize_createsOnePaddedGroup() {
+    void nonDivisibleAmount_byeGoesToDifferentPlayers() {
+        List<Player> players = createPlayers(7);
+        Set<Player> playersWithBye = new HashSet<>();
+
+        for (int i = 0; i < 50; i++) {
+            playersWithBye.addAll(strategy.getPairedPlayers(players, 3).byes());
+        }
+
+        assertTrue(playersWithBye.size() > 1, "The bye always went to the same player");
+    }
+
+    @Test
+    void fewerPlayersThanGroupSize_everyoneGetsBye() {
         List<Player> players = createPlayers(2);
 
         PairingResult result = strategy.getPairedPlayers(players, 4);
 
         assertTrue(result.hasLeftover());
-        assertEquals(1, result.groups().size());
-        assertEquals(4, result.groups().get(0).size());
-        assertTrue(result.groups().get(0).containsAll(players));
+        assertTrue(result.groups().isEmpty());
+        assertTrue(result.byes().containsAll(players));
+    }
+
+    @Test
+    void sameSeed_givesSameResult() {
+        List<Player> players = createPlayers(9);
+
+        PairingResult first = new RandomPairing(new Random(42)).getPairedPlayers(players, 2);
+        PairingResult second = new RandomPairing(new Random(42)).getPairedPlayers(players, 2);
+
+        assertEquals(first, second);
     }
 
     @Test

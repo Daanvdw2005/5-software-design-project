@@ -66,6 +66,7 @@ class NoPairingUTest {
 
         assertTrue(result.groups().isEmpty());
         assertFalse(result.hasLeftover());
+        assertTrue(result.byes().isEmpty());
     }
 
     @Test
