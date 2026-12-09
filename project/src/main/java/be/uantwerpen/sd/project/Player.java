@@ -1,32 +1,47 @@
 package be.uantwerpen.sd.project;
 
+import java.util.Objects;
+import java.util.UUID;
+
 public class Player {
-    private int id;
+    private String id;
     private String name;
     private int skillLevel;
     private String description;
     private int age;
 
-    public Player(String name,int skillLevel,String description,int age){
-        // TODO implement id
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Player player = (Player) o;
+        return Objects.equals(id, player.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(id);
+    }
+
+    public Player(String name, int skillLevel, String description, int age){
+        this.id = UUID.randomUUID().toString();
         this.name = name;
         this.skillLevel = skillLevel;
         this.description = description;
         this.age = age;
     }
-    public int getId() {
+    public String getId() {
         return id;
     }
     public String getName() {
         return name;
     }
-    public int GetSkillLevel(){
+    public int getSkillLevel(){
         return skillLevel;
     }
-    public String GetDescription(){
+    public String getDescription(){
         return description;
     }
-    public int GetAge(){
+    public int getAge(){
         return age;
     }
 

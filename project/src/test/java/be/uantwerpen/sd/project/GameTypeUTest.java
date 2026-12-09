@@ -66,16 +66,28 @@ class GameTypeUTest {
         assertEquals("Default template Must change it", def.getDescription());
     }
 
-    // TODO: getId testen zodra de id-generatie in de constructor is geïmplementeerd
-    // @Test
-    // void getId_returnsGeneratedId() {
-    //     assertTrue(gameType.getId() > 0);
-    // }
+    @Test
+    void getId_returnsGeneratedId() {
+        assertNotNull(gameType.getId());
+        assertFalse(gameType.getId().isBlank());
+    }
 
-    // TODO: testen dat twee GameType-objecten een uniek id krijgen
-    // @Test
-    // void getId_isUniquePerInstance() {
-    //     GameType other = new GameType("Risk", 2, 6, scoringRule, "Verover de wereld");
-    //     assertNotEquals(gameType.getId(), other.getId());
-    // }
+    @Test
+    void getId_isUniquePerInstance() {
+        GameType other = new GameType("Risk", 2, 6, scoringRule, "Verover de wereld");
+        assertNotEquals(gameType.getId(), other.getId());
+    }
+
+    @Test
+    void emptyConstructor_alsoGeneratesId() {
+        assertNotNull(new GameType().getId());
+    }
+
+    @Test
+    void equals_isBasedOnId() {
+        GameType other = new GameType("Catan", 3, 4, scoringRule, "Bouw nederzettingen");
+        assertNotEquals(gameType, other, "Same fields but different id should not be equal");
+        assertEquals(gameType, gameType);
+        assertEquals(gameType.hashCode(), gameType.hashCode());
+    }
 }
