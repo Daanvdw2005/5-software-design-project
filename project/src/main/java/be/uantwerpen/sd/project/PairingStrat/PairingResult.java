@@ -15,10 +15,14 @@ public record PairingResult(List<List<Player>> groups, List<Player> byes) {
         if (groups == null || byes == null) {
             throw new IllegalArgumentException("Groups and byes must not be null.");
         }
+        groups = groups.stream().map(List::copyOf).toList();
         byes = List.copyOf(byes);
     }
 
     public boolean hasLeftover() {
         return !byes.isEmpty();
+    }
+    public List<Player> getByes() {
+        return this.byes;
     }
 }
