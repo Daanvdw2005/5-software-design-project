@@ -1,5 +1,6 @@
-package be.uantwerpen.sd.project;
+package be.uantwerpen.sd.project.TournamentTests;
 
+import be.uantwerpen.sd.project.*;
 import be.uantwerpen.sd.project.PairingStrat.RoundRobinPairing;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
