@@ -1,5 +1,7 @@
 package be.uantwerpen.sd.project;
 
+import be.uantwerpen.sd.project.observers.Observer;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -8,7 +10,7 @@ public class Match {
     private Player winner;
     private boolean draw = false;
     private boolean played =  false;
-    // TODO make observers variable private List<MatchObserver> observers;
+    private List<Observer> observers = new ArrayList<>();
 
     Match(){
         this.players = new ArrayList<>();
@@ -16,7 +18,6 @@ public class Match {
     Match(List<Player> players) {
         this.players = players;
     }
-
     public List<Player> getPlayers() {
         return players;
     }
@@ -29,9 +30,9 @@ public class Match {
     public boolean isPlayed() {
         return this.played;
     }
-    // TODO make observers getter public List<MatchObserver> getobservers{
-    //      return this.observers;
-    //  }
+    public List<Observer> getobservers(){
+        return this.observers;
+    }
 
     public String addPlayer(Player player) {
         return ListUtils.addItem(this.players,player,"Player",true);
@@ -40,13 +41,12 @@ public class Match {
         return ListUtils.removeItem(this.players,player,"Player");
     }
 
-    // TODO make add & remove of Match observers
-    //  public String addObserver(MatchObserver observer){
-    //      return ListUtils.addItem(this.observers,observer,"MatchObserver",false);
-    //  }
-    //  public String removeObserver(MatchObserver observer) {
-    //      return ListUtils.removeItem(this.observers,observer,"MatchObserver");
-    //  }
+    public String addObserver(Observer observer){
+        return ListUtils.addItem(this.observers,observer,"MatchObserver",false);
+    }
+    public String removeObserver(Observer observer) {
+        return ListUtils.removeItem(this.observers,observer,"MatchObserver");
+    }
 
     public void setWinner(Player winner) {
         this.winner = winner;
