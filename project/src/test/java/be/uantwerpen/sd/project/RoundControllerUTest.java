@@ -43,12 +43,13 @@ class RoundControllerUTest {
                 .build();
 
         for (int i = 1; i <= numberOfPlayers; i++) {
-            tournament.addPlayer(new Player("player", 2, "test palyer", 89));
+            tournament.addPlayer(new Player("Player " + i, 2, "test player", 89));
         }
         repository.addTournament(tournament);
         return tournament;
     }
 
+    // generateRound ----------------------------------------------------------------
     @Test
     void generateRound_validTournament_generatesAndSavesRound() {
         Tournament tournament = createValidTournament(3, 4);
@@ -94,6 +95,133 @@ class RoundControllerUTest {
         assertEquals(1, tournament.getRounds().size());
     }
 
+    // setWinner & setDraw ----------------------------------------------------------
+    @Test
+    void setWinner_nullArguments_throwsIllegalArgumentException() {
+        Tournament tournament = createValidTournament(3, 2);
+        Round round = controller.generateRound(tournament);
+        Match match = round.getMatches().get(0);
+        Player player = match.getPlayers().get(0);
+
+        assertThrows(IllegalArgumentException.class, () -> controller.setWinner(null, match, player));
+        assertThrows(IllegalArgumentException.class, () -> controller.setWinner(tournament, null, player));
+        assertThrows(IllegalArgumentException.class, () -> controller.setWinner(tournament, match, null));
+        assertFalse(match.isPlayed());
+    }
+
+    @Test
+    void setDraw_nullArguments_throwsIllegalArgumentException() {
+        Tournament tournament = createValidTournament(3, 2);
+        Round round = controller.generateRound(tournament);
+        Match match = round.getMatches().get(0);
+
+        assertThrows(IllegalArgumentException.class, () -> controller.setDraw(null, match));
+        assertThrows(IllegalArgumentException.class, () -> controller.setDraw(tournament, null));
+        assertFalse(match.isPlayed());
+    }
+
+    @Test
+    void setWinnerAndSetDraw_matchFromOtherTournament_throwsIllegalArgumentException() {
+        Tournament tournamentA = createValidTournament(3, 2);
+        Tournament tournamentB = createValidTournament(3, 2);
+        Round roundA = controller.generateRound(tournamentA);
+        Match matchFromA = roundA.getMatches().get(0);
+        Player player = matchFromA.getPlayers().get(0);
+
+        assertThrows(IllegalArgumentException.class, () -> controller.setWinner(tournamentB, matchFromA, player));
+        assertThrows(IllegalArgumentException.class, () -> controller.setDraw(tournamentB, matchFromA));
+        assertFalse(matchFromA.isPlayed());
+    }
+
+    @Test
+    void setWinnerAndSetDraw_byeMatch_throwsIllegalArgumentExceptionAndLeavesMatchUntouched() {
+        Tournament tournament = createValidTournament(3, 3);
+        Round round = controller.generateRound(tournament);
+        Match byeMatch = round.getMatches().stream()
+                .filter(m -> m.getPlayers().size() == 1)
+                .findFirst()
+                .orElseThrow();
+        Player byePlayer = byeMatch.getPlayers().get(0);
+
+        IllegalArgumentException exWinner = assertThrows(
+                IllegalArgumentException.class,
+                () -> controller.setWinner(tournament, byeMatch, byePlayer)
+        );
+        assertEquals("A bye has no result", exWinner.getMessage());
+        assertFalse(byeMatch.isPlayed());
+        assertNull(byeMatch.getWinner());
+
+        IllegalArgumentException exDraw = assertThrows(
+                IllegalArgumentException.class,
+                () -> controller.setDraw(tournament, byeMatch)
+        );
+        assertEquals("A bye has no result", exDraw.getMessage());
+        assertFalse(byeMatch.isPlayed());
+        assertFalse(byeMatch.isDraw());
+    }
+
+    @Test
+    void setWinner_playerNotInMatch_throwsIllegalArgumentExceptionAndLeavesMatchUntouched() {
+        Tournament tournament = createValidTournament(3, 4);
+        Round round = controller.generateRound(tournament);
+        Match match0 = round.getMatches().get(0);
+        Match match1 = round.getMatches().get(1);
+        Player outsider = match1.getPlayers().get(0);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> controller.setWinner(tournament, match0, outsider)
+        );
+        assertFalse(match0.isPlayed());
+        assertNull(match0.getWinner());
+        assertFalse(match0.isDraw());
+    }
+
+    @Test
+    void setWinner_validInput_updatesMatchFields() {
+        Tournament tournament = createValidTournament(3, 2);
+        Round round = controller.generateRound(tournament);
+        Match match = round.getMatches().get(0);
+        Player winner = match.getPlayers().get(0);
+
+        controller.setWinner(tournament, match, winner);
+
+        assertEquals(winner, match.getWinner());
+        assertFalse(match.isDraw());
+        assertTrue(match.isPlayed());
+    }
+
+    @Test
+    void setDraw_afterSetWinner_overwritesWinnerAndSetsDraw() {
+        Tournament tournament = createValidTournament(3, 2);
+        Round round = controller.generateRound(tournament);
+        Match match = round.getMatches().get(0);
+        Player winner = match.getPlayers().get(0);
+
+        controller.setWinner(tournament, match, winner);
+        controller.setDraw(tournament, match);
+
+        assertNull(match.getWinner());
+        assertTrue(match.isDraw());
+        assertTrue(match.isPlayed());
+    }
+
+    @Test
+    void setWinner_afterSetDraw_overwritesDrawAndSetsWinner() {
+        Tournament tournament = createValidTournament(3, 2);
+        Round round = controller.generateRound(tournament);
+        Match match = round.getMatches().get(0);
+        Player winner = match.getPlayers().get(1);
+
+        controller.setDraw(tournament, match);
+        controller.setWinner(tournament, match, winner);
+
+        assertEquals(winner, match.getWinner());
+        assertFalse(match.isDraw());
+        assertTrue(match.isPlayed());
+    }
+
+    // View helpers -----------------------------------------------------------------
     @Test
     void getTournaments_returnsAllTournamentsFromRepository() {
         Tournament t1 = createValidTournament(3, 4);
@@ -127,11 +255,15 @@ class RoundControllerUTest {
     }
 
     @Test
-    void isFinished_validTournament_delegatesToTournament() {
+    void isFinished_validTournament_returnsTrueOnlyWhenAllRoundsAndMatchesFinished() {
         Tournament tournament = createValidTournament(1, 2);
         assertFalse(controller.isFinished(tournament));
 
-        controller.generateRound(tournament);
-        assertEquals(tournament.isFinished(), controller.isFinished(tournament));
+        Round round = controller.generateRound(tournament);
+        assertFalse(controller.isFinished(tournament));
+
+        Match match = round.getMatches().get(0);
+        controller.setWinner(tournament, match, match.getPlayers().get(0));
+        assertTrue(controller.isFinished(tournament));
     }
 }
