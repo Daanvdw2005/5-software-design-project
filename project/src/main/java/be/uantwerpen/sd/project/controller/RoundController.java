@@ -4,6 +4,8 @@ import be.uantwerpen.sd.project.Round;
 import be.uantwerpen.sd.project.Tournament;
 import be.uantwerpen.sd.project.repository.Repository;
 
+import java.util.List;
+
 public class RoundController {
     private final Repository repository;
 
@@ -29,5 +31,23 @@ public class RoundController {
 
         repository.updateTournament(tournament);
         return round;
+    }
+
+    public List<Tournament> getTournaments() {
+        return repository.findAllTournaments();
+    }
+
+    public List<Round> getRounds(Tournament tournament) {
+        if (tournament == null) {
+            return List.of();
+        }
+        return tournament.getRounds();
+    }
+
+    public boolean isFinished(Tournament tournament) {
+        if (tournament == null) {
+            return false;
+        }
+        return tournament.isFinished();
     }
 }
