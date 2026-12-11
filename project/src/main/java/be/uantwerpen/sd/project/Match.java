@@ -1,13 +1,15 @@
 package be.uantwerpen.sd.project;
 
 import be.uantwerpen.sd.project.observers.Observer;
+import be.uantwerpen.sd.project.observers.Subject;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class Match {
+public class Match implements Subject {
     private List<Player> players;
     private Player winner;
+    private List<Player> losers = new ArrayList<>();
     private boolean draw = false;
     private boolean played =  false;
     private List<Observer> observers = new ArrayList<>();
@@ -41,15 +43,22 @@ public class Match {
         return ListUtils.removeItem(this.players,player,"Player");
     }
 
-    public String addObserver(Observer observer){
-        return ListUtils.addItem(this.observers,observer,"MatchObserver",false);
+    public String addObserver(Observer o){
+        return ListUtils.addItem(this.observers,o,"Observer",false);
     }
-    public String removeObserver(Observer observer) {
-        return ListUtils.removeItem(this.observers,observer,"MatchObserver");
+    public String removeObserver(Observer o){
+        return ListUtils.removeItem(this.observers,o,"Observer");
     }
-
+    public void notifyObservers(){
+        for(Observer o : this.observers){
+            o.update(this.winner,this.losers,this.draw);
+        }
+    }
     public void setWinner(Player winner) {
+        List<Player> copyplayers = this.players;
         this.winner = winner;
+        copyplayers.remove(winner);
+        this.losers = copyplayers;
     }
     public void setDraw(boolean draw) {
         this.draw = draw;
