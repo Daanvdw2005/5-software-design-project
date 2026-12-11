@@ -16,17 +16,17 @@ public class RoundRobinPairing implements PairingStrategy {
         return this.name;
     }
     @Override
-    public PairingResult getPairedPlayers(List<Player> players, int groupSize) {
-        if (groupSize <= 0) {
+    public PairingResult getPairedPlayers(List<Player> players,int minSize, int maxSize) {
+        if (maxSize <= 0) {
             throw new IllegalArgumentException("Group size must be positive.");
         }
 
-        int groupAmount = players.size() / groupSize;
-        int playing = groupAmount * groupSize;
+        int groupAmount = players.size() / maxSize;
+        int playing = groupAmount * maxSize;
 
         List<List<Player>> pairedPlayers = new ArrayList<>(groupAmount);
         for (int g = 0; g < groupAmount; g++) {
-            pairedPlayers.add(new ArrayList<>(groupSize));
+            pairedPlayers.add(new ArrayList<>(maxSize));
         }
         for (int i = 0; i < playing; i++) {
             pairedPlayers.get(i % groupAmount).add(players.get(i));
