@@ -90,7 +90,7 @@ public class Tournament {
 
         int roundNumber = rounds.size() + 1;
 
-        PairingResult pairingResult = pairingStrategy.getPairedPlayers(players, gameType.getMaxPlayers());
+        PairingResult pairingResult = pairingStrategy.getPairedPlayers(players,gameType.getMinPlayers(), gameType.getMaxPlayers());
 
         List<Match> matches = new ArrayList<>();
 
