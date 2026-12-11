@@ -52,7 +52,7 @@ class TournamentBuilderUTest {
         assertSame(roundRobin, tournament.getPairingStrategy());
         assertEquals(List.of(alice, bob), tournament.getPlayers());
         assertTrue(tournament.getRounds().isEmpty());
-        assertFalse(tournament.getTournamentState());
+        assertFalse(tournament.isFinished());
     }
 
     @Test

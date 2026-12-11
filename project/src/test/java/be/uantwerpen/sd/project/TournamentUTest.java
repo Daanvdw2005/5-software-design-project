@@ -1,198 +1,161 @@
-//package be.uantwerpen.sd.project;
-//
-//import org.junit.jupiter.api.BeforeEach;
-//import org.junit.jupiter.api.Test;
-//
-//import java.time.LocalDate;
-//
-//import static org.junit.jupiter.api.Assertions.*;
-//import static org.mockito.Mockito.mock;
-//import static org.mockito.Mockito.when;
-//
-//class TournamentUTest {
-//    //TODO run testcase after making the other classes
-//    private Tournament tournament;
-//    private Player player1;
-//    private Player player2;
-//    private Round round1;
-//    private Round round2;
-//
-//    @BeforeEach
-//    void setUp() {
-//        tournament = new Tournament();
-//
-//        player1 = mock(Player.class);
-//        when(player1.getName()).thenReturn("Alice");
-//
-//        player2 = mock(Player.class);
-//        when(player2.getName()).thenReturn("Bob");
-//
-//        round1 = mock(Round.class);
-//        round2 = mock(Round.class);
-//    }
-//
-//    // ---------- Beginwaarden ----------
-//
-//    @Test
-//    void newTournament_hasDefaultValues() {
-//        assertEquals(0, tournament.getId());
-//        assertNull(tournament.getName());
-//        assertNull(tournament.getGameType());
-//        assertEquals(0, tournament.getNumberOfRounds());
-//        assertNull(tournament.getDate());
-//        assertNull(tournament.getDescription());
-//        assertNull(tournament.getPairingStrategy());
-//        assertFalse(tournament.getTournamentState());
-//        assertTrue(tournament.getPlayers().isEmpty());
-//        assertTrue(tournament.getRounds().isEmpty());
-//    }
-//
-//    // ---------- Setters / getters ----------
-//
-//    @Test
-//    void setName_updatesName() {
-//        tournament.setName("Zomertoernooi");
-//        assertEquals("Zomertoernooi", tournament.getName());
-//    }
-//
-//    @Test
-//    void setGameType_updatesGameType() {
-//        GameType type = GameType.values()[0];
-//        tournament.setGameType(type);
-//        assertEquals(type, tournament.getGameType());
-//    }
-//
-//    @Test
-//    void setNumberOfRounds_updatesNumberOfRounds() {
-//        tournament.setNumberOfRounds(5);
-//        assertEquals(5, tournament.getNumberOfRounds());
-//    }
-//
-//    @Test
-//    void setDate_updatesDate() {
-//        LocalDate date = LocalDate.of(2026, 12, 2);
-//        tournament.setDate(date);
-//        assertEquals(date, tournament.getDate());
-//    }
-//
-//    @Test
-//    void setDescription_updatesDescription() {
-//        tournament.setDescription("Een leuk toernooi");
-//        assertEquals("Een leuk toernooi", tournament.getDescription());
-//    }
-//
-//    @Test
-//    void setPairingStrategy_updatesPairingStrategy() {
-//        PairingStrategy strategy = mock(PairingStrategy.class);
-//        tournament.setPairingStrategy(strategy);
-//        assertSame(strategy, tournament.getPairingStrategy());
-//    }
-//
-//    // ---------- addPlayer ----------
-//
-//    @Test
-//    void addPlayer_null_returnsErrorMessage() {
-//        assertEquals("Player cannot be null", tournament.addPlayer(null));
-//        assertTrue(tournament.getPlayers().isEmpty());
-//    }
-//
-//    @Test
-//    void addPlayer_newPlayer_isAdded() {
-//        assertEquals("Player Alice has been added", tournament.addPlayer(player1));
-//        assertEquals(1, tournament.getPlayers().size());
-//        assertTrue(tournament.getPlayers().contains(player1));
-//    }
-//
-//    @Test
-//    void addPlayer_duplicate_isRejected() {
-//        tournament.addPlayer(player1);
-//        assertEquals("Player Alice has already been added", tournament.addPlayer(player1));
-//        assertEquals(1, tournament.getPlayers().size());
-//    }
-//
-//    @Test
-//    void addPlayer_multiplePlayers_keepsInsertionOrder() {
-//        tournament.addPlayer(player1);
-//        tournament.addPlayer(player2);
-//        assertEquals(2, tournament.getPlayers().size());
-//        assertSame(player1, tournament.getPlayers().get(0));
-//        assertSame(player2, tournament.getPlayers().get(1));
-//    }
-//
-//    // ---------- removePlayer ----------
-//
-//    @Test
-//    void removePlayer_null_returnsErrorMessage() {
-//        assertEquals("Player cannot be null", tournament.removePlayer(null));
-//    }
-//
-//    @Test
-//    void removePlayer_existingPlayer_isRemoved() {
-//        tournament.addPlayer(player1);
-//        assertEquals("Removed player Alice", tournament.removePlayer(player1));
-//        assertTrue(tournament.getPlayers().isEmpty());
-//    }
-//
-//    @Test
-//    void removePlayer_unknownPlayer_returnsNotFound() {
-//        tournament.addPlayer(player1);
-//        assertEquals("Player Bob not found", tournament.removePlayer(player2));
-//        assertEquals(1, tournament.getPlayers().size());
-//    }
-//
-//    // ---------- addRound ----------
-//
-//    @Test
-//    void addRound_addsRound() {
-//        assertEquals("Round has been added", tournament.addRound(round1));
-//        assertEquals(1, tournament.getRounds().size());
-//        assertSame(round1, tournament.getRounds().get(0));
-//    }
-//
-//    @Test
-//    void addRound_sameRoundTwice_isAllowed() {
-//        tournament.addRound(round1);
-//        tournament.addRound(round1);
-//        assertEquals(2, tournament.getRounds().size());
-//    }
-//
-//    // ---------- removeRound ----------
-//
-//    @Test
-//    void removeRound_existingRound_isRemoved() {
-//        tournament.addRound(round1);
-//        assertEquals("Removed round", tournament.removeRound(round1));
-//        assertTrue(tournament.getRounds().isEmpty());
-//    }
-//
-//    @Test
-//    void removeRound_unknownRound_returnsNotFound() {
-//        tournament.addRound(round1);
-//        assertEquals("Round could not be found", tournament.removeRound(round2));
-//        assertEquals(1, tournament.getRounds().size());
-//    }
-//
-//    @Test
-//    void removeRound_duplicateRound_removesOnlyOne() {
-//        tournament.addRound(round1);
-//        tournament.addRound(round1);
-//        tournament.removeRound(round1);
-//        assertEquals(1, tournament.getRounds().size());
-//    }
-//
-//    // ---------- Defensieve kopieën ----------
-//
-//    @Test
-//    void getPlayers_returnsCopy_modifyingItDoesNotAffectTournament() {
-//        tournament.addPlayer(player1);
-//        tournament.getPlayers().clear();
-//        assertEquals(1, tournament.getPlayers().size());
-//    }
-//
-//    @Test
-//    void getRounds_returnsCopy_modifyingItDoesNotAffectTournament() {
-//        tournament.addRound(round1);
-//        tournament.getRounds().clear();
-//        assertEquals(1, tournament.getRounds().size());
-//    }
-//}
+package be.uantwerpen.sd.project;
+
+import be.uantwerpen.sd.project.PairingStrat.RoundRobinPairing;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class TournamentUTest {
+
+    private GameType chess;
+    private Player alice;
+    private Player bob;
+    private Player charlie;
+
+    @BeforeEach
+    void setUp() {
+        chess = new GameType("Chess", 2, 2, new ScoringRule(3, 1, 0), "Classic board game");
+        alice = new Player("Alice", 5, "Chess enthusiast", 24);
+        bob = new Player("Bob", 3, "Beginner", 30);
+        charlie = new Player("Charlie", 4, "Intermediate", 28);
+    }
+
+    private Tournament.Builder baseBuilder() {
+        return new Tournament.Builder()
+                .name("Spring Open")
+                .gameType(chess)
+                .numberOfRounds(2)
+                .pairingStrategy(new RoundRobinPairing());
+    }
+
+    // --- generateNextRound() ---
+
+    @Test
+    void generateNextRound_withoutPairingStrategy_throws() {
+        Tournament tournament = baseBuilder()
+                .player(alice)
+                .player(bob)
+                .build();
+        tournament.setPairingStrategy(null);
+
+        assertThrows(IllegalStateException.class, tournament::generateNextRound);
+    }
+
+    @Test
+    void generateNextRound_withFewerPlayersThanMinimum_throws() {
+        Tournament tournament = baseBuilder()
+                .player(alice) // chess vereist minstens 2 spelers
+                .build();
+
+        assertThrows(IllegalStateException.class, tournament::generateNextRound);
+    }
+
+    @Test
+    void generateNextRound_whenAllRoundsAlreadyGenerated_throws() {
+        Tournament tournament = baseBuilder()
+                .numberOfRounds(2)
+                .player(alice)
+                .player(bob)
+                .build();
+
+        tournament.generateNextRound();
+        tournament.generateNextRound();
+
+        assertThrows(IllegalStateException.class, tournament::generateNextRound);
+    }
+
+    @Test
+    void generateNextRound_incrementsRoundNumbersAndGrowsRoundsList() {
+        Tournament tournament = baseBuilder()
+                .numberOfRounds(2)
+                .player(alice)
+                .player(bob)
+                .build();
+
+        Round first = tournament.generateNextRound();
+        assertEquals(1, first.getNumber());
+        assertEquals(1, tournament.getRounds().size());
+
+        Round second = tournament.generateNextRound();
+        assertEquals(2, second.getNumber());
+        assertEquals(2, tournament.getRounds().size());
+    }
+
+    @Test
+    void generateNextRound_withOddNumberOfPlayers_createsByeMatchWithOnePlayer() {
+        Tournament tournament = baseBuilder()
+                .player(alice)
+                .player(bob)
+                .player(charlie)
+                .build();
+
+        Round round = tournament.generateNextRound();
+
+        boolean hasByeMatch = round.getMatches().stream()
+                .anyMatch(match -> match.getPlayers().size() == 1);
+
+        assertTrue(hasByeMatch, "Bij een oneven aantal spelers moet er een bye-match met 1 speler zijn");
+    }
+
+    // --- isFinished() ---
+
+    @Test
+    void isFinished_whenNotAllRoundsGenerated_returnsFalse() {
+        Tournament tournament = baseBuilder()
+                .numberOfRounds(2)
+                .player(alice)
+                .player(bob)
+                .build();
+
+        Round round1 = tournament.generateNextRound();
+        for (Match match : round1.getMatches()) {
+            match.setPlayed(true);
+        }
+
+        assertFalse(tournament.isFinished());
+    }
+
+    @Test
+    void isFinished_whenAllRoundsGeneratedButMatchNotPlayed_returnsFalse() {
+        Tournament tournament = baseBuilder()
+                .numberOfRounds(2)
+                .player(alice)
+                .player(bob)
+                .build();
+
+        Round round1 = tournament.generateNextRound();
+        for (Match match : round1.getMatches()) {
+            match.setPlayed(true);
+        }
+
+        // Ronde 2 wordt gegenereerd, maar de match blijft op played = false
+        tournament.generateNextRound();
+
+        assertFalse(tournament.isFinished());
+    }
+
+    @Test
+    void isFinished_whenAllRealMatchesPlayedAndByesUnplayed_returnsTrue() {
+        Tournament tournament = baseBuilder()
+                .numberOfRounds(2)
+                .player(alice)
+                .player(bob)
+                .player(charlie) // 3 spelers -> elke ronde bevat 1 echte match en 1 bye
+                .build();
+
+        tournament.generateNextRound();
+        tournament.generateNextRound();
+
+        for (Round round : tournament.getRounds()) {
+            for (Match match : round.getMatches()) {
+                if (match.getPlayers().size() > 1) {
+                    match.setPlayed(true);
+                }
+                // Bye-match (size == 1) blijft bewust op played = false
+            }
+        }
+
+        assertTrue(tournament.isFinished());
+    }
+}

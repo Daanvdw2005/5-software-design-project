@@ -1,6 +1,9 @@
 package be.uantwerpen.sd.project.controller;
 
 import be.uantwerpen.sd.project.GameType;
+import be.uantwerpen.sd.project.GameTypeBuilder.CustomGameTypeBuilder;
+import be.uantwerpen.sd.project.GameTypeBuilder.GameDirector;
+import be.uantwerpen.sd.project.GameTypeBuilder.GameTypeBuilder;
 import be.uantwerpen.sd.project.ScoringRule;
 import be.uantwerpen.sd.project.repository.Repository;
 
@@ -24,12 +27,23 @@ public class GameTypeController {
 
     public GameType addGameType(String name, String minPlayersText, String maxPlayersText,
                                 String winPointsText, String drawPointsText, String lossPointsText,
-                                String description) {
+                                String description)
+    {
         String validName = requireName(name);
         int[] players = parsePlayerRange(minPlayersText, maxPlayersText);
         ScoringRule scoringRule = parseScoringRule(winPointsText, drawPointsText, lossPointsText);
 
-        GameType gameType = new GameType(validName, players[0], players[1], scoringRule, normalize(description));
+        GameTypeBuilder builder = new CustomGameTypeBuilder(
+                validName,
+                players[0],
+                players[1],
+                scoringRule,
+                normalize(description)
+        );
+        GameDirector director = new GameDirector(builder);
+        director.constructGame();
+        GameType gameType = builder.buildGameType();
+
         repository.addGameType(gameType);
         return gameType;
     }
