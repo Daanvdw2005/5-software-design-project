@@ -54,4 +54,19 @@ public class Standing {
     public void setPlayer(Player player) {
         this.player = player;
     }
+    public void setPoints(int points) {
+        this.points = points;
+    }
+    public void setMatchesPlayed(int matchesPlayed) {
+        this.matchesPlayed = matchesPlayed;
+    }
+    public void setWins(int wins) {
+        this.wins = wins;
+    }
+    public void setDraws(int draws) {
+        this.draws = draws;
+    }
+    public void setLosses(int losses) {
+        this.losses = losses;
+    }
 }

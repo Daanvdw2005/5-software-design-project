@@ -1,5 +1,6 @@
 package be.uantwerpen.sd.project.StandingTests;
 
+import be.uantwerpen.sd.project.Match;
 import be.uantwerpen.sd.project.Player;
 import be.uantwerpen.sd.project.ScoringRule;
 import be.uantwerpen.sd.project.Standing.Standing;
@@ -16,7 +17,6 @@ import static org.mockito.Mockito.when;
 
 class StandingCalculatorUTest {
     private Tournament tournament;
-    private ScoringRule scoringRule;
     private StandingCalculator calculator;
     private Player jan;
     private Player piet;
@@ -31,9 +31,27 @@ class StandingCalculatorUTest {
         tournament = mock(Tournament.class);
         when(tournament.getPlayers()).thenReturn(List.of(jan, piet, klaas));
 
-        ScoringRule scoringRule = new ScoringRule(3,1,0);
+        calculator = new StandingCalculator(tournament, new ScoringRule(3, 1, 0));
+    }
 
-        calculator = new StandingCalculator(tournament, scoringRule);
+    // ---------- helpers ----------
+
+    private Match playedMatch(Player winner, List<Player> players) {
+        Match match = mock(Match.class);
+        when(match.isPlayed()).thenReturn(true);
+        when(match.isDraw()).thenReturn(false);
+        when(match.getWinner()).thenReturn(winner);
+        when(match.getPlayers()).thenReturn(players);
+        return match;
+    }
+
+    private Match drawnMatch(List<Player> players) {
+        Match match = mock(Match.class);
+        when(match.isPlayed()).thenReturn(true);
+        when(match.isDraw()).thenReturn(true);
+        when(match.getWinner()).thenReturn(null);
+        when(match.getPlayers()).thenReturn(players);
+        return match;
     }
 
     private Standing standingOf(Player player) {
@@ -43,6 +61,8 @@ class StandingCalculatorUTest {
                 .orElse(null);
     }
 
+    // ---------- tests ----------
+
     @Test
     void newCalculator_hasNoStandings() {
         assertNotNull(calculator.getStandings());
@@ -51,7 +71,7 @@ class StandingCalculatorUTest {
 
     @Test
     void update_win_winnerGetsWinPoints_loserGetsLossPoints() {
-        calculator.update(jan, List.of(piet), false);
+        calculator.update(playedMatch(jan, List.of(jan, piet)));
 
         Standing winner = standingOf(jan);
         Standing loser = standingOf(piet);
@@ -66,7 +86,7 @@ class StandingCalculatorUTest {
 
     @Test
     void update_win_multipleLosers_allLosersGetLoss() {
-        calculator.update(jan, List.of(piet, klaas), false);
+        calculator.update(playedMatch(jan, List.of(jan, piet, klaas)));
 
         assertEquals(3, calculator.getStandings().size());
         assertEquals(1, standingOf(piet).getLosses());
@@ -75,18 +95,28 @@ class StandingCalculatorUTest {
 
     @Test
     void update_draw_allPlayersGetDrawPoints() {
-        calculator.update(null, List.of(jan, piet), true);
+        calculator.update(drawnMatch(List.of(jan, piet)));
 
         assertEquals(1, standingOf(jan).getPoints());
         assertEquals(1, standingOf(jan).getDraws());
+        assertEquals(0, standingOf(jan).getWins());
         assertEquals(1, standingOf(piet).getPoints());
         assertEquals(1, standingOf(piet).getDraws());
-        assertEquals(0, standingOf(jan).getWins());
+    }
+
+    @Test
+    void update_matchNotPlayed_isIgnored() {
+        Match match = playedMatch(jan, List.of(jan, piet));
+        when(match.isPlayed()).thenReturn(false);
+
+        calculator.update(match);
+
+        assertTrue(calculator.getStandings().isEmpty());
     }
 
     @Test
     void update_playerNotInMatch_getsNoStanding() {
-        calculator.update(jan, List.of(piet), false);
+        calculator.update(playedMatch(jan, List.of(jan, piet)));
 
         assertNull(standingOf(klaas));
         assertEquals(2, calculator.getStandings().size());
@@ -96,7 +126,7 @@ class StandingCalculatorUTest {
     void update_playerNotInTournament_isIgnored() {
         Player stranger = mock(Player.class);
 
-        calculator.update(stranger, List.of(piet), false);
+        calculator.update(playedMatch(stranger, List.of(stranger, piet)));
 
         assertNull(standingOf(stranger));
         assertEquals(1, calculator.getStandings().size());
@@ -104,17 +134,9 @@ class StandingCalculatorUTest {
     }
 
     @Test
-    void update_emptyLosers_onlyWinnerGetsStanding() {
-        calculator.update(jan, List.of(), false);
-
-        assertEquals(1, calculator.getStandings().size());
-        assertEquals(3, standingOf(jan).getPoints());
-    }
-
-    @Test
     void update_multipleMatches_accumulatesOnSameStanding() {
-        calculator.update(jan, List.of(piet), false);
-        calculator.update(jan, List.of(klaas), false);
+        calculator.update(playedMatch(jan, List.of(jan, piet)));
+        calculator.update(playedMatch(jan, List.of(jan, klaas)));
 
         assertEquals(3, calculator.getStandings().size());
         assertEquals(6, standingOf(jan).getPoints());
@@ -124,8 +146,8 @@ class StandingCalculatorUTest {
 
     @Test
     void update_winThenDraw_countersAreSeparate() {
-        calculator.update(jan, List.of(piet), false);
-        calculator.update(null, List.of(jan, piet), true);
+        calculator.update(playedMatch(jan, List.of(jan, piet)));
+        calculator.update(drawnMatch(List.of(jan, piet)));
 
         Standing s = standingOf(jan);
         assertEquals(4, s.getPoints());

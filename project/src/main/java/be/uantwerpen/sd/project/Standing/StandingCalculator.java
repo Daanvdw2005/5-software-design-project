@@ -4,7 +4,7 @@ import be.uantwerpen.sd.project.Match;
 import be.uantwerpen.sd.project.Player;
 import be.uantwerpen.sd.project.ScoringRule;
 import be.uantwerpen.sd.project.Tournament;
-import be.uantwerpen.sd.project.observers.Observer;
+import be.uantwerpen.sd.project.Observers.Observer;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,17 +32,19 @@ public class StandingCalculator implements Observer {
     }
 
     @Override
-    public void update(Player winner, List<Player> losers, boolean draw) {
-        for (Player player : this.tournament.getPlayers()) {
-            boolean isWinner = player.equals(winner);
-            if (!isWinner && !losers.contains(player)) {
-                continue; // null or player not in tournament
+    public void update(Match match) {
+        if (!match.isPlayed()) return;
+
+        Player winner = match.getWinner();
+        for (Player player : match.getPlayers()){
+            if(!this.tournament.getPlayers().contains(player)){
+                continue;
             }
 
             Standing standing = getOrCreateStanding(player);
-            if (draw) {
+            if (match.isDraw()) {
                 standing.addResult(scoringRule.getDrawPoints(), "DRAW");
-            } else if (isWinner) {
+            } else if (player.equals(winner)) {
                 standing.addResult(scoringRule.getWinPoints(), "WIN");
             } else {
                 standing.addResult(scoringRule.getLossPoints(), "LOSE");
@@ -55,5 +57,5 @@ public class StandingCalculator implements Observer {
     }
     public List<Standing> getStandingsAfterRound(int roundNumber){
         return this.standings;
-    }
+    } // TODO ??? wat moet ik hier nu me doen snap het niet
 }

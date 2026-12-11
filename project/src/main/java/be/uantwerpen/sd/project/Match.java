@@ -1,7 +1,7 @@
 package be.uantwerpen.sd.project;
 
-import be.uantwerpen.sd.project.observers.Observer;
-import be.uantwerpen.sd.project.observers.Subject;
+import be.uantwerpen.sd.project.Observers.Observer;
+import be.uantwerpen.sd.project.Observers.Subject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,7 +9,6 @@ import java.util.List;
 public class Match implements Subject {
     private List<Player> players;
     private Player winner;
-    private List<Player> losers = new ArrayList<>();
     private boolean draw = false;
     private boolean played =  false;
     private List<Observer> observers = new ArrayList<>();
@@ -20,11 +19,18 @@ public class Match implements Subject {
     Match(List<Player> players) {
         this.players = players;
     }
+
+    // Getters
     public List<Player> getPlayers() {
         return players;
     }
     public Player getWinner() {
         return this.winner;
+    }
+    public List<Player> getLosers() {
+        List<Player> res = new ArrayList<>(this.players);
+        res.remove(this.winner);
+        return res;
     }
     public boolean isDraw() {
         return this.draw;
@@ -36,6 +42,7 @@ public class Match implements Subject {
         return this.observers;
     }
 
+    // Adding/Removing from the list
     public String addPlayer(Player player) {
         return ListUtils.addItem(this.players,player,"Player",true);
     }// no dup players in the same Match
@@ -43,6 +50,7 @@ public class Match implements Subject {
         return ListUtils.removeItem(this.players,player,"Player");
     }
 
+    //Observer
     public String addObserver(Observer o){
         return ListUtils.addItem(this.observers,o,"Observer",false);
     }
@@ -51,14 +59,13 @@ public class Match implements Subject {
     }
     public void notifyObservers(){
         for(Observer o : this.observers){
-            o.update(this.winner,this.losers,this.draw);
+            o.update(this);
         }
     }
+
+    // Setters
     public void setWinner(Player winner) {
-        List<Player> copyplayers = this.players;
         this.winner = winner;
-        copyplayers.remove(winner);
-        this.losers = copyplayers;
     }
     public void setDraw(boolean draw) {
         this.draw = draw;
