@@ -10,13 +10,13 @@ public class ScoringRule {
         this.drawPoints = drawPoints;
         this.lossPoints = lossPoints;
     }
-    public int GetWinPoints(){
+    public int getWinPoints(){
         return this.winPoints;
     }
-    public int GetDrawPoints(){
+    public int getDrawPoints(){
         return this.drawPoints;
     }
-    public int GetLossPoints(){
+    public int getLossPoints(){
         return this.lossPoints;
     }
 }
