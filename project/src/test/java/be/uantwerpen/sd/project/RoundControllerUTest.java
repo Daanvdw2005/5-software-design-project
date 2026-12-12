@@ -33,7 +33,7 @@ class RoundControllerUTest {
     }
 
     private Tournament createValidTournament(int numberOfRounds, int numberOfPlayers) {
-        Tournament tournament = new Tournament.Builder()
+        Tournament tournament = new TournamentBuilder()
                 .name("Spring Open")
                 .gameType(new GameType("chess", 2, 2, new ScoringRule(3, 1, 0), "Classic board game"))
                 .numberOfRounds(numberOfRounds)
