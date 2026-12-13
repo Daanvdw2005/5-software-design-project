@@ -190,7 +190,7 @@ public class RepositoryUTest {
 
     private Tournament createTournament(String name) {
         GameType chess = new GameType("Chess", 2, 2, new ScoringRule(3, 1, 0), "Classic board game");
-        return new Tournament.Builder()
+        return new TournamentBuilder()
                 .name(name)
                 .gameType(chess)
                 .numberOfRounds(5)

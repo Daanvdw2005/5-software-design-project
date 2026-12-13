@@ -6,6 +6,7 @@ import be.uantwerpen.sd.project.PairingStrat.RandomPairing;
 import be.uantwerpen.sd.project.PairingStrat.RoundRobinPairing;
 import be.uantwerpen.sd.project.Player;
 import be.uantwerpen.sd.project.Tournament;
+import be.uantwerpen.sd.project.TournamentBuilder;
 import be.uantwerpen.sd.project.repository.Repository;
 
 import java.time.LocalDate;
@@ -34,7 +35,7 @@ public class TournamentController {
         requireGameType(gameType);
         requirePairingStrategy(pairingStrategy);
 
-        Tournament tournament = new Tournament.Builder()
+        Tournament tournament = new TournamentBuilder()
                 .name(validName)
                 .gameType(gameType)
                 .numberOfRounds(numberOfRounds)

@@ -23,8 +23,8 @@ class TournamentBuilderUTest {
     }
 
     // builder with all required fields filled in
-    private Tournament.Builder validBuilder() {
-        return new Tournament.Builder()
+    private TournamentBuilder validBuilder() {
+        return new TournamentBuilder()
                 .name("Spring Open")
                 .gameType(chess)
                 .numberOfRounds(3)
@@ -112,7 +112,7 @@ class TournamentBuilderUTest {
 
     @Test
     void build_twice_givesTwoDifferentTournaments() {
-        Tournament.Builder builder = validBuilder();
+        TournamentBuilder builder = validBuilder();
 
         Tournament first = builder.build();
         Tournament second = builder.build();

@@ -32,7 +32,7 @@ Base package: `be.uantwerpen.sd.project` · Startklasse: `ViewApp`
   1. **MVC** (`model`, `view`, `controller`)
   2. **Singleton, thread-safe** (`TournamentRepository` met holder-idiom)
   3. **Observer** (buiten MVC: `Match` → `MatchObserver` → `StandingsCalculator`)
-  4. **Builder** (`GameType.Builder` en `Tournament.Builder`)
+  4. **Builder** (`GameType.Builder` en `TournamentBuilder`)
   5. **Strategy** (`PairingStrategy` en `ScoringStrategy`)
 - **UML-diagrammen in `docs/`:**
   1. **Use Case Diagram** (alle actoren + hoofd-use-cases)
@@ -79,7 +79,7 @@ project/src/main/java/be/uantwerpen/sd/project/
 | **GUI (MVC)** | `MainView`/`MainController`, `PlayersView`/`Controller`, `GameTypesView`/`Controller`, `TournamentView`/`Controller` | `RoundView`/`RoundController`, `StandingsView` |
 | **Patterns** | MVC, Singleton, Builder | Strategy, Observer |
 | **UML & Docs** | Use Case Diagram, Volledig Klassendiagram, mini-diagrammen (MVC/Singleton/Builder), `CREDITS.md` | Sequence Diagram (Observer), mini-diagrammen (Strategy/Observer), `LLM_QUESTIONS.md`, pattern-uitleg |
-| **Tests** | Singleton multi-thread test, `Tournament.Builder` & CRUD/validatie tests (100% coverage op `Tournament` of `GameType`) | `RoundRobinPairingTest`, `RandomPairingTest`, `ScoringStrategyTest`, `StandingsCalculatorTest`, integratietest `*IT.java` |
+| **Tests** | Singleton multi-thread test, `TournamentBuilder` & CRUD/validatie tests (100% coverage op `Tournament` of `GameType`) | `RoundRobinPairingTest`, `RandomPairingTest`, `ScoringStrategyTest`, `StandingsCalculatorTest`, integratietest `*IT.java` |
 
 ---
 
@@ -144,10 +144,10 @@ public interface ScoringStrategy {
 - **Persoon A (`feature/core-models-singleton`):**
   - `Player` (`name`, `skillLevel`, `description`, `age` + `equals`/`hashCode` op `id`)
   - `GameType` & `ScoringRule` met `GameType.Builder` (`name`, `minPlayers`, `maxPlayers`, `winPoints`/`drawPoints`/`lossPoints` met defaults bv. `3/1/0`, `description`)
-  - `Tournament` met `Tournament.Builder` + stubs voor `nextRound()`, `getRounds()`, `getStandings()`, `getStandingsAfterRound(int)`
+  - `Tournament` met `TournamentBuilder` + stubs voor `nextRound()`, `getRounds()`, `getStandings()`, `getStandingsAfterRound(int)`
   - `TournamentRepository` (thread-safe Singleton, met opslag voor tournaments, players, gameTypes + 2 voorgedefinieerde `GameType`s bij initialisatie)
   - Leeg hoofdvenster (`MainView` + `MainController`) gekoppeld aan `ViewApp`
-  - Unit tests: `Tournament.Builder` + multi-threaded Singleton test (50 threads)
+  - Unit tests: `TournamentBuilder` + multi-threaded Singleton test (50 threads)
 - **Persoon B (`feature/pairing-and-match`):**
   - `Match`, `Round`, `Standing`
   - `MatchObserver` interface

@@ -21,8 +21,8 @@ class TournamentUTest {
         charlie = new Player("Charlie", 4, "Intermediate", 28);
     }
 
-    private Tournament.Builder baseBuilder() {
-        return new Tournament.Builder()
+    private TournamentBuilder baseBuilder() {
+        return new TournamentBuilder()
                 .name("Spring Open")
                 .gameType(chess)
                 .numberOfRounds(2)
