@@ -7,6 +7,7 @@ import be.uantwerpen.sd.project.PairingStrat.RoundRobinPairing;
 import be.uantwerpen.sd.project.Player;
 import be.uantwerpen.sd.project.ScoringRule;
 import be.uantwerpen.sd.project.Tournament;
+import be.uantwerpen.sd.project.TournamentBuilder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
