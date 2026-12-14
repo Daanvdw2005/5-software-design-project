@@ -1,11 +1,12 @@
 package be.uantwerpen.sd.project;
 
-import be.uantwerpen.sd.project.observers.Observer;
+import be.uantwerpen.sd.project.Observers.Observer;
+import be.uantwerpen.sd.project.Observers.Subject;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class Match {
+public class Match implements Subject {
     private List<Player> players;
     private Player winner;
     private boolean draw = false;
@@ -18,11 +19,18 @@ public class Match {
     Match(List<Player> players) {
         this.players = players;
     }
+
+    // Getters
     public List<Player> getPlayers() {
         return players;
     }
     public Player getWinner() {
         return this.winner;
+    }
+    public List<Player> getLosers() {
+        List<Player> res = new ArrayList<>(this.players);
+        res.remove(this.winner);
+        return res;
     }
     public boolean isDraw() {
         return this.draw;
@@ -34,6 +42,7 @@ public class Match {
         return this.observers;
     }
 
+    // Adding/Removing from the list
     public String addPlayer(Player player) {
         return ListUtils.addItem(this.players,player,"Player",true);
     }// no dup players in the same Match
@@ -41,13 +50,20 @@ public class Match {
         return ListUtils.removeItem(this.players,player,"Player");
     }
 
-    public String addObserver(Observer observer){
-        return ListUtils.addItem(this.observers,observer,"MatchObserver",false);
+    //Observer
+    public String addObserver(Observer o){
+        return ListUtils.addItem(this.observers,o,"Observer",false);
     }
-    public String removeObserver(Observer observer) {
-        return ListUtils.removeItem(this.observers,observer,"MatchObserver");
+    public String removeObserver(Observer o){
+        return ListUtils.removeItem(this.observers,o,"Observer");
+    }
+    public void notifyObservers(){
+        for(Observer o : this.observers){
+            o.update(this);
+        }
     }
 
+    // Setters
     public void setWinner(Player winner) {
         this.winner = winner;
     }

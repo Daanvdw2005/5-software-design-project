@@ -76,7 +76,7 @@ public class GameTypesView extends BorderPane implements PropertyChangeListener 
         pointsColumn.setCellValueFactory(cell -> {
             ScoringRule rule = cell.getValue().getScoringRule();
             return new ReadOnlyStringWrapper(
-                    rule.GetWinPoints() + " / " + rule.GetDrawPoints() + " / " + rule.GetLossPoints());
+                    rule.getWinPoints() + " / " + rule.getDrawPoints() + " / " + rule.getLossPoints());
         });
 
         TableColumn<GameType, String> descriptionColumn = new TableColumn<>("Description");
@@ -155,9 +155,9 @@ public class GameTypesView extends BorderPane implements PropertyChangeListener 
         nameField.setText(gameType.getName());
         minPlayersField.setText(String.valueOf(gameType.getMinPlayers()));
         maxPlayersField.setText(String.valueOf(gameType.getMaxPlayers()));
-        winPointsField.setText(String.valueOf(gameType.getScoringRule().GetWinPoints()));
-        drawPointsField.setText(String.valueOf(gameType.getScoringRule().GetDrawPoints()));
-        lossPointsField.setText(String.valueOf(gameType.getScoringRule().GetLossPoints()));
+        winPointsField.setText(String.valueOf(gameType.getScoringRule().getWinPoints()));
+        drawPointsField.setText(String.valueOf(gameType.getScoringRule().getDrawPoints()));
+        lossPointsField.setText(String.valueOf(gameType.getScoringRule().getLossPoints()));
         descriptionField.setText(gameType.getDescription());
     }
 

@@ -1,5 +1,7 @@
-package be.uantwerpen.sd.project;
+package be.uantwerpen.sd.project.GameTypeTests;
 
+import be.uantwerpen.sd.project.GameType;
+import be.uantwerpen.sd.project.ScoringRule;
 import be.uantwerpen.sd.project.controller.GameTypeController;
 import be.uantwerpen.sd.project.repository.Repository;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,9 +32,9 @@ public class GameTypeControllerUTest {
         assertEquals("Chess", chess.getName(), "Name should be trimmed");
         assertEquals(2, chess.getMinPlayers());
         assertEquals(2, chess.getMaxPlayers());
-        assertEquals(1, chess.getScoringRule().GetWinPoints());
-        assertEquals(0, chess.getScoringRule().GetDrawPoints());
-        assertEquals(-1, chess.getScoringRule().GetLossPoints(), "Negative points are allowed");
+        assertEquals(1, chess.getScoringRule().getWinPoints());
+        assertEquals(0, chess.getScoringRule().getLossPoints());
+        assertEquals(-1, chess.getScoringRule().getLossPoints(), "Negative points are allowed");
         assertEquals("Classic board game", chess.getDescription());
     }
 
@@ -80,7 +82,7 @@ public class GameTypeControllerUTest {
         GameType stored = repository.findAllGameTypes().get(0);
         assertEquals("Monopoly", stored.getName());
         assertEquals(4, stored.getMaxPlayers());
-        assertEquals(3, stored.getScoringRule().GetWinPoints());
+        assertEquals(3, stored.getScoringRule().getWinPoints());
         assertEquals("Buy streets", stored.getDescription());
     }
 
