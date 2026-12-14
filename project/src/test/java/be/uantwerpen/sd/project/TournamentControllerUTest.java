@@ -1,6 +1,5 @@
-package be.uantwerpen.sd.project.TournamentTests;
+package be.uantwerpen.sd.project;
 
-import be.uantwerpen.sd.project.*;
 import be.uantwerpen.sd.project.PairingStrat.PairingStrategy;
 import be.uantwerpen.sd.project.PairingStrat.RandomPairing;
 import be.uantwerpen.sd.project.PairingStrat.RoundRobinPairing;
