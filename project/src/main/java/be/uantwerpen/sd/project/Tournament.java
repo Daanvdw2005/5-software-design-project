@@ -1,12 +1,7 @@
 package be.uantwerpen.sd.project;
 
-import be.uantwerpen.sd.project.Observers.Observer;
-import be.uantwerpen.sd.project.Observers.Subject;
-import be.uantwerpen.sd.project.Observers.TournamentObserver;
-import be.uantwerpen.sd.project.Observers.TournamentSubject;
 import be.uantwerpen.sd.project.PairingStrat.PairingResult;
 import be.uantwerpen.sd.project.PairingStrat.PairingStrategy;
-import be.uantwerpen.sd.project.Standing.Standing;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -14,7 +9,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-public class Tournament implements TournamentSubject {
+public class Tournament {
     // unique id, same approach as Player and GameType
     private final String id = UUID.randomUUID().toString();
     private String name;
@@ -25,11 +20,8 @@ public class Tournament implements TournamentSubject {
     private List<Player> players = new ArrayList<>();
     private List<Round> rounds = new ArrayList<>();
     private PairingStrategy pairingStrategy;
-    private List<Standing> standings = new ArrayList<>();
-    private List<TournamentObserver> observers = new ArrayList<>();
 
-    public Tournament() {
-        // empty tournament, fill in with the setters (or use Tournament.Builder)
+    Tournament() {
     }
 
     @Override
@@ -43,8 +35,6 @@ public class Tournament implements TournamentSubject {
     public int hashCode() {
         return Objects.hashCode(id);
     }
-
-    // Setters
 
     public void setName(String name) {
         this.name = name;
@@ -70,13 +60,6 @@ public class Tournament implements TournamentSubject {
         this.pairingStrategy = pairingStrategy;
     }
 
-    public void setStandings(List<Standing> standings) {
-        this.standings = standings;
-    }
-
-    // Adding/Removing to the Lists
-    // Not for standing, this is done by StandingCalculator
-
     public String addPlayer(Player player) {
         return ListUtils.addItem(this.players, player, "Player", true);
     }
@@ -92,8 +75,6 @@ public class Tournament implements TournamentSubject {
     public String removeRound(Round round) {
         return ListUtils.removeItem(this.rounds, round, "Round");
     }
-
-    // Round generation
 
     public Round generateNextRound() {
         if (pairingStrategy == null || gameType == null) {
@@ -129,8 +110,6 @@ public class Tournament implements TournamentSubject {
         return round;
     }
 
-    // boolean setter with is
-
     public boolean isFinished() {
         if (rounds.size() < numberOfRounds) {
             return false;
@@ -150,8 +129,6 @@ public class Tournament implements TournamentSubject {
 
         return true;
     }
-
-    // Getters
 
     public String getId() {
         return id;
@@ -187,100 +164,5 @@ public class Tournament implements TournamentSubject {
 
     public PairingStrategy getPairingStrategy() {
         return this.pairingStrategy;
-    }
-
-    public List<Standing> getStandings() {
-        return this.standings;
-    }
-
-    //for the tournamentStanding Calculator which observers
-    public String addObserver(TournamentObserver o) {
-        return ListUtils.addItem(this.observers,o,"TournamentObserver",false);
-    }
-    public String removeObserver(TournamentObserver o) {
-        return ListUtils.removeItem(this.observers,o,"TournamentObserver");
-    }
-    public void notifyObservers() {
-        for (TournamentObserver o : this.observers) {
-            o.update(this);
-        }
-    }
-
-    /**
-     * Builder pattern: creates a Tournament step by step and checks in build()
-     * that all required fields are filled in, so no half-made tournament ends up in the app.
-     * Usage: new Tournament.Builder().name("Spring Open").gameType(chess).numberOfRounds(3)
-     * .pairingStrategy(new RoundRobinPairing()).build();
-     */
-    public static class Builder {
-        private String name;
-        private GameType gameType;
-        private int numberOfRounds;
-        private LocalDate date;
-        private String description = "";
-        private PairingStrategy pairingStrategy;
-        private final List<Player> players = new ArrayList<>();
-
-        public Builder name(String name) {
-            this.name = name;
-            return this;
-        }
-
-        public Builder gameType(GameType gameType) {
-            this.gameType = gameType;
-            return this;
-        }
-
-        public Builder numberOfRounds(int numberOfRounds) {
-            this.numberOfRounds = numberOfRounds;
-            return this;
-        }
-
-        public Builder date(LocalDate date) {
-            this.date = date;
-            return this;
-        }
-
-        public Builder description(String description) {
-            this.description = description;
-            return this;
-        }
-
-        public Builder pairingStrategy(PairingStrategy pairingStrategy) {
-            this.pairingStrategy = pairingStrategy;
-            return this;
-        }
-
-        public Builder player(Player player) {
-            this.players.add(player);
-            return this;
-        }
-
-        public Tournament build() {
-            if (name == null || name.isBlank()) {
-                throw new IllegalStateException("Tournament name is required.");
-            }
-            if (gameType == null) {
-                throw new IllegalStateException("Game type is required.");
-            }
-            if (numberOfRounds < 1) {
-                throw new IllegalStateException("Number of rounds must be at least 1.");
-            }
-            if (pairingStrategy == null) {
-                throw new IllegalStateException("Pairing strategy is required.");
-            }
-
-            Tournament tournament = new Tournament();
-            tournament.setName(name.trim());
-            tournament.setGameType(gameType);
-            tournament.setNumberOfRounds(numberOfRounds);
-            tournament.setDate(date != null ? date : LocalDate.now());
-            tournament.setDescription(description == null ? "" : description);
-            tournament.setPairingStrategy(pairingStrategy);
-            for (Player player : players) {
-                tournament.addPlayer(player); // skips null and duplicates (ListUtils)
-            }
-            return tournament;
-        }
     }
 }
