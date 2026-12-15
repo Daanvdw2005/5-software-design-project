@@ -26,8 +26,7 @@ public class Tournament implements TournamentSubject {
     private List<Standing> standings = new ArrayList<>();
     private List<TournamentObserver> observers = new ArrayList<>();
 
-    public Tournament() {
-        // empty tournament, fill in with the setters (or use Tournament.Builder)
+    Tournament() {
     }
 
     @Override
