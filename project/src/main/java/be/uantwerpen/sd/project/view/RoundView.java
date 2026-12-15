@@ -5,6 +5,8 @@ import be.uantwerpen.sd.project.Tournament;
 import be.uantwerpen.sd.project.controller.RoundController;
 import be.uantwerpen.sd.project.repository.Repository;
 import be.uantwerpen.sd.project.repository.RepositoryEvent;
+import be.uantwerpen.sd.project.Match;
+import be.uantwerpen.sd.project.Player;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
@@ -27,6 +29,9 @@ public class RoundView extends BorderPane implements PropertyChangeListener {
     private final RoundController controller;
     private final Repository repository;
 
+    private final ListView<Match> matchList = new ListView<>();
+    private final ComboBox<Player> winnerBox = new ComboBox<>();
+
     private final ComboBox<Tournament> tournamentBox = new ComboBox<>();
     private final Label statusLabel = new Label("No tournament selected");
     private final ListView<Round> roundList = new ListView<>();
@@ -38,6 +43,7 @@ public class RoundView extends BorderPane implements PropertyChangeListener {
         setPadding(new Insets(10));
         setTop(createTopBar());
         setLeft(createRoundsPanel());
+        setCenter(createMatchesPanel());
 
         repository.addPropertyChangeListener(this);
         refresh();
@@ -88,6 +94,24 @@ public class RoundView extends BorderPane implements PropertyChangeListener {
         return panel;
     }
 
+    private VBox createMatchesPanel() {
+        showNames(matchList, this::describeMatch);
+
+        VBox panel = new VBox(8, new Label("Matches"), matchList);
+
+        roundList.getSelectionModel().selectedItemProperty().addListener((obs,oldRound, round) ->{
+            if (round == null) {
+                matchList.getItems().clear();
+            }
+            else {
+                matchList.getItems().setAll(round.getMatches());
+            }
+        });
+
+        panel.setPadding(new Insets(0, 10, 0, 0));
+        return panel;
+    }
+
     private void refresh() {
         Tournament selected = selectedTournament();
         Round selectedRound = roundList.getSelectionModel().getSelectedItem();
@@ -123,6 +147,31 @@ public class RoundView extends BorderPane implements PropertyChangeListener {
     private Tournament selectedTournament() {
         return tournamentBox.getSelectionModel().getSelectedItem();
     }
+
+    private String describeMatch(Match match) {
+        // deel 1: namen
+        String namen = "";
+        for (Player p : match.getPlayers()) {
+            if (!namen.isEmpty()) {
+                namen += " vs ";
+            }
+            namen += p.getName();
+        }
+
+        String resultaat;
+        if (match.getPlayers().size() == 1) {
+            resultaat = "Bye";
+        } else if (!match.isPlayed()) {
+            resultaat = "Not played";
+        } else if (match.isDraw()) {
+            resultaat = "Draw";
+        } else {
+            resultaat = "Winner: " + match.getWinner().getName();
+        }
+
+        return namen + " — " + resultaat;
+    }
+
 
     private boolean run(Runnable action) {
         try {
