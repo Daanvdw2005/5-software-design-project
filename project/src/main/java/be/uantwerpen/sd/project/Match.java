@@ -52,10 +52,10 @@ public class Match implements MatchSubject {
 
     //Observer
     public String addObserver(MatchObserver o){
-        return ListUtils.addItem(this.observers,o,"Observer",false);
+        return ListUtils.addItem(this.observers,o,"MatchObserver",false);
     }
     public String removeObserver(MatchObserver o){
-        return ListUtils.removeItem(this.observers,o,"Observer");
+        return ListUtils.removeItem(this.observers,o,"MatchObserver");
     }
     public void notifyObservers(){
         for(MatchObserver o : this.observers){
