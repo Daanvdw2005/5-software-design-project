@@ -3,6 +3,7 @@ package be.uantwerpen.sd.project.PairingStrat;
 import be.uantwerpen.sd.project.Player;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class RoundRobinPairing implements PairingStrategy {
@@ -16,25 +17,32 @@ public class RoundRobinPairing implements PairingStrategy {
         return this.name;
     }
     @Override
-    public PairingResult getPairedPlayers(List<Player> players,int minSize, int maxSize) {
-        if (maxSize <= 0) {
-            throw new IllegalArgumentException("Group size must be positive.");
+    public PairingResult getPairedPlayers(List<Player> players,int minSize, int maxSize,int roundNumber) {
+        if (players == null) throw new IllegalArgumentException("Players must not be null.");
+        if (minSize <= 0 || maxSize < minSize) throw new IllegalArgumentException("Invalid group size range.");
+
+        int playing = 0, groupAmount = 0;
+        for (int p = players.size(); p >= minSize; p--) {
+            int groups = (int) Math.ceil((double) p / maxSize);
+            if (p / groups >= minSize) { playing = p; groupAmount = groups; break; }
         }
 
-        int groupAmount = players.size() / maxSize;
-        int playing = groupAmount * maxSize;
+        List<Player> rotated = new ArrayList<>(players);
+        if (!rotated.isEmpty()) {
+            Collections.rotate(rotated, -roundNumber);
+        }
 
-        List<List<Player>> pairedPlayers = new ArrayList<>(groupAmount);
+        List<List<Player>> groups = new ArrayList<>();
+        int base = groupAmount == 0 ? 0 : playing / groupAmount;
+        int rest = groupAmount == 0 ? 0 : playing % groupAmount;
+        int idx = 0;
         for (int g = 0; g < groupAmount; g++) {
-            pairedPlayers.add(new ArrayList<>(maxSize));
-        }
-        for (int i = 0; i < playing; i++) {
-            pairedPlayers.get(i % groupAmount).add(players.get(i));
+            int size = base + (g < rest ? 1 : 0);
+            groups.add(new ArrayList<>(rotated.subList(idx, idx + size)));
+            idx += size;
         }
 
-        // players that do not fit in a full group get a bye this round
-        List<Player> byes = new ArrayList<>(players.subList(playing, players.size()));
-
-        return new PairingResult(pairedPlayers, byes);
+        List<Player> byes = new ArrayList<>(rotated.subList(playing, rotated.size()));
+        return new PairingResult(groups, byes);
     }
 }

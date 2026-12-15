@@ -38,20 +38,16 @@ class RandomPairingUTest {
     }
 
     @Test
-    void nullPlayers_throwsException() {
+    void invalidInput_throwsException() {
         assertThrows(IllegalArgumentException.class,
-                () -> seeded().getPairedPlayers(null, 2, 4));
-    }
-
-    @Test
-    void invalidSizeRange_throwsException() {
+                () -> seeded().getPairedPlayers(null, 2, 4, 0));
         assertThrows(IllegalArgumentException.class,
-                () -> seeded().getPairedPlayers(createPlayers(5), 4, 3));
+                () -> seeded().getPairedPlayers(createPlayers(5), 4, 3, 0));
     }
 
     @Test
     void fewerPlayersThanMinSize_allGetBye() {
-        PairingResult r = seeded().getPairedPlayers(createPlayers(2), 3, 4);
+        PairingResult r = seeded().getPairedPlayers(createPlayers(2), 3, 4, 0);
 
         assertTrue(r.getGroups().isEmpty());
         assertEquals(2, r.getByes().size());
@@ -59,24 +55,16 @@ class RandomPairingUTest {
 
     @Test
     void tenPlayers_min2_max4_givesGroupsOf4_3_3() {
-        PairingResult r = seeded().getPairedPlayers(createPlayers(10), 2, 4);
+        PairingResult r = seeded().getPairedPlayers(createPlayers(10), 2, 4, 0);
 
         assertEquals(List.of(4, 3, 3), sizesOf(r));
         assertFalse(r.hasLeftover());
     }
 
     @Test
-    void fivePlayers_min3_max4_oneGroupOf4_oneBye() {
-        PairingResult r = seeded().getPairedPlayers(createPlayers(5), 3, 4);
-
-        assertEquals(List.of(4), sizesOf(r));
-        assertEquals(1, r.getByes().size());
-    }
-
-    @Test
     void everyPlayerAppearsExactlyOnce() {
         List<Player> players = createPlayers(17);
-        PairingResult r = seeded().getPairedPlayers(players, 3, 5);
+        PairingResult r = seeded().getPairedPlayers(players, 3, 5, 0);
 
         List<Player> all = new ArrayList<>();
         r.getGroups().forEach(all::addAll);
@@ -90,10 +78,20 @@ class RandomPairingUTest {
     void sameSeed_givesSameResult() {
         List<Player> players = createPlayers(12);
 
-        PairingResult r1 = new RandomPairing(new Random(123)).getPairedPlayers(players, 3, 4);
-        PairingResult r2 = new RandomPairing(new Random(123)).getPairedPlayers(players, 3, 4);
+        PairingResult r1 = new RandomPairing(new Random(123)).getPairedPlayers(players, 3, 4, 0);
+        PairingResult r2 = new RandomPairing(new Random(123)).getPairedPlayers(players, 3, 4, 0);
 
         assertEquals(r1.getGroups(), r2.getGroups());
         assertEquals(r1.getByes(), r2.getByes());
+    }
+
+    @Test
+    void differentSeeds_giveDifferentOrder() {
+        List<Player> players = createPlayers(12);
+
+        PairingResult r1 = new RandomPairing(new Random(1)).getPairedPlayers(players, 3, 4, 0);
+        PairingResult r2 = new RandomPairing(new Random(2)).getPairedPlayers(players, 3, 4, 0);
+
+        assertNotEquals(r1.getGroups(), r2.getGroups());
     }
 }

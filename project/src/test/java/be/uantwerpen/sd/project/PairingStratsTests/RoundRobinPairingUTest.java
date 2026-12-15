@@ -33,57 +33,70 @@ class RoundRobinPairingUTest {
     }
 
     @Test
-    void maxSizeZero_throwsException() {
+    void invalidInput_throwsException() {
         assertThrows(IllegalArgumentException.class,
-                () -> new RoundRobinPairing().getPairedPlayers(createPlayers(5), 1, 0));
+                () -> new RoundRobinPairing().getPairedPlayers(null, 2, 4, 0));
+        assertThrows(IllegalArgumentException.class,
+                () -> new RoundRobinPairing().getPairedPlayers(createPlayers(5), 4, 3, 0));
     }
 
     @Test
-    void fewerPlayersThanMaxSize_allGetBye() {
-        PairingResult r = new RoundRobinPairing().getPairedPlayers(createPlayers(2), 2, 3);
+    void fewerPlayersThanMinSize_allGetBye() {
+        PairingResult r = new RoundRobinPairing().getPairedPlayers(createPlayers(2), 3, 4, 0);
 
         assertTrue(r.getGroups().isEmpty());
         assertEquals(2, r.getByes().size());
     }
 
     @Test
-    void eightPlayers_max4_twoFullGroups_noBye() {
-        PairingResult r = new RoundRobinPairing().getPairedPlayers(createPlayers(8), 2, 4);
+    void tenPlayers_min2_max4_givesGroupsOf4_3_3() {
+        PairingResult r = new RoundRobinPairing().getPairedPlayers(createPlayers(10), 2, 4, 0);
 
-        assertEquals(List.of(4, 4), sizesOf(r));
+        assertEquals(List.of(4, 3, 3), sizesOf(r));
         assertFalse(r.hasLeftover());
     }
 
     @Test
-    void sevenPlayers_max3_twoGroupsOf3_oneBye() {
-        List<Player> players = createPlayers(7);
-        PairingResult r = new RoundRobinPairing().getPairedPlayers(players, 2, 3);
+    void roundZero_groupsAreConsecutive() {
+        List<Player> p = createPlayers(4);
+        PairingResult r = new RoundRobinPairing().getPairedPlayers(p, 2, 2, 0);
 
-        assertEquals(List.of(3, 3), sizesOf(r));
-        assertEquals(List.of(players.get(6)), r.getByes());
+        assertEquals(List.of(p.get(0), p.get(1)), r.getGroups().get(0));
+        assertEquals(List.of(p.get(2), p.get(3)), r.getGroups().get(1));
     }
 
     @Test
-    void playersAreDistributedRoundRobin() {
-        List<Player> players = createPlayers(8);
-        PairingResult r = new RoundRobinPairing().getPairedPlayers(players, 2, 4);
+    void nextRound_startsFromOtherPosition() {
+        List<Player> p = createPlayers(4);
+        PairingResult r = new RoundRobinPairing().getPairedPlayers(p, 2, 2, 1);
 
-        assertEquals(List.of(players.get(0), players.get(2), players.get(4), players.get(6)),
-                r.getGroups().get(0));
-        assertEquals(List.of(players.get(1), players.get(3), players.get(5), players.get(7)),
-                r.getGroups().get(1));
+        assertEquals(List.of(p.get(1), p.get(2)), r.getGroups().get(0));
+        assertEquals(List.of(p.get(3), p.get(0)), r.getGroups().get(1));
     }
 
     @Test
-    void everyPlayerAppearsExactlyOnce() {
+    void byeChangesEveryRound() {
+        List<Player> p = createPlayers(5);
+
+        Player bye0 = new RoundRobinPairing().getPairedPlayers(p, 2, 2, 0).getByes().get(0);
+        Player bye1 = new RoundRobinPairing().getPairedPlayers(p, 2, 2, 1).getByes().get(0);
+
+        assertNotEquals(bye0, bye1);
+    }
+
+    @Test
+    void everyPlayerAppearsExactlyOnce_inEveryRound() {
         List<Player> players = createPlayers(17);
-        PairingResult r = new RoundRobinPairing().getPairedPlayers(players, 2, 5);
 
-        List<Player> all = new ArrayList<>();
-        r.getGroups().forEach(all::addAll);
-        all.addAll(r.getByes());
+        for (int round = 0; round < 3; round++) {
+            PairingResult r = new RoundRobinPairing().getPairedPlayers(players, 3, 5, round);
 
-        assertEquals(players.size(), all.size());
-        assertEquals(new HashSet<>(players), new HashSet<>(all));
+            List<Player> all = new ArrayList<>();
+            r.getGroups().forEach(all::addAll);
+            all.addAll(r.getByes());
+
+            assertEquals(players.size(), all.size());
+            assertEquals(new HashSet<>(players), new HashSet<>(all));
+        }
     }
 }

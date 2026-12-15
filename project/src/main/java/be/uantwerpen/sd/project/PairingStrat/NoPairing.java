@@ -14,7 +14,7 @@ public class NoPairing implements PairingStrategy {
         return this.name;
     }
     @Override
-    public PairingResult getPairedPlayers(List<Player> players, int minSize, int maxSize) {
+    public PairingResult getPairedPlayers(List<Player> players, int minSize, int maxSize, int roundNumber) {
         if (players == null) {
             throw new IllegalArgumentException("Players must not be null.");
         }
