@@ -1,5 +1,7 @@
-package be.uantwerpen.sd.project;
+package be.uantwerpen.sd.project.GameTypeTests;
 
+import be.uantwerpen.sd.project.GameType;
+import be.uantwerpen.sd.project.ScoringRule;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;

@@ -1,7 +1,10 @@
 package be.uantwerpen.sd.project;
 
+import be.uantwerpen.sd.project.Observers.TournamentObserver;
+import be.uantwerpen.sd.project.Observers.TournamentSubject;
 import be.uantwerpen.sd.project.PairingStrat.PairingResult;
 import be.uantwerpen.sd.project.PairingStrat.PairingStrategy;
+import be.uantwerpen.sd.project.Standing.Standing;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -9,7 +12,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-public class Tournament {
+public class Tournament implements TournamentSubject {
     // unique id, same approach as Player and GameType
     private final String id = UUID.randomUUID().toString();
     private String name;
@@ -20,6 +23,8 @@ public class Tournament {
     private List<Player> players = new ArrayList<>();
     private List<Round> rounds = new ArrayList<>();
     private PairingStrategy pairingStrategy;
+    private List<Standing> standings = new ArrayList<>();
+    private List<TournamentObserver> observers = new ArrayList<>();
 
     Tournament() {
     }
@@ -35,6 +40,8 @@ public class Tournament {
     public int hashCode() {
         return Objects.hashCode(id);
     }
+
+    // Setters
 
     public void setName(String name) {
         this.name = name;
@@ -60,6 +67,13 @@ public class Tournament {
         this.pairingStrategy = pairingStrategy;
     }
 
+    public void setStandings(List<Standing> standings) {
+        this.standings = standings;
+    }
+
+    // Adding/Removing to the Lists
+    // Not for standing, this is done by StandingCalculator
+
     public String addPlayer(Player player) {
         return ListUtils.addItem(this.players, player, "Player", true);
     }
@@ -75,6 +89,8 @@ public class Tournament {
     public String removeRound(Round round) {
         return ListUtils.removeItem(this.rounds, round, "Round");
     }
+
+    // Round generation
 
     public Round generateNextRound() {
         if (pairingStrategy == null || gameType == null) {
@@ -110,6 +126,8 @@ public class Tournament {
         return round;
     }
 
+    // boolean setter with is
+
     public boolean isFinished() {
         if (rounds.size() < numberOfRounds) {
             return false;
@@ -129,6 +147,8 @@ public class Tournament {
 
         return true;
     }
+
+    // Getters
 
     public String getId() {
         return id;
@@ -164,5 +184,22 @@ public class Tournament {
 
     public PairingStrategy getPairingStrategy() {
         return this.pairingStrategy;
+    }
+
+    public List<Standing> getStandings() {
+        return this.standings;
+    }
+
+    //for the tournamentStanding Calculator which observers
+    public String addObserver(TournamentObserver o) {
+        return ListUtils.addItem(this.observers,o,"TournamentObserver",false);
+    }
+    public String removeObserver(TournamentObserver o) {
+        return ListUtils.removeItem(this.observers,o,"TournamentObserver");
+    }
+    public void notifyObservers() {
+        for (TournamentObserver o : this.observers) {
+            o.update(this);
+        }
     }
 }
