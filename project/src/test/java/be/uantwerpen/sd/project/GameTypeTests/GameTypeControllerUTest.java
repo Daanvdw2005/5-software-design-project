@@ -33,7 +33,7 @@ public class GameTypeControllerUTest {
         assertEquals(2, chess.getMinPlayers());
         assertEquals(2, chess.getMaxPlayers());
         assertEquals(1, chess.getScoringRule().getWinPoints());
-        assertEquals(0, chess.getScoringRule().getLossPoints());
+        assertEquals(0, chess.getScoringRule().getDrawPoints());
         assertEquals(-1, chess.getScoringRule().getLossPoints(), "Negative points are allowed");
         assertEquals("Classic board game", chess.getDescription());
     }
