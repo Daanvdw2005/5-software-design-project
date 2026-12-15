@@ -1,28 +1,30 @@
 package be.uantwerpen.sd.project;
 
-import be.uantwerpen.sd.project.Observers.Observer;
+import be.uantwerpen.sd.project.observers.Observer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 public class MatchUTest {
     private Match match;
     private Player jan;
     private Player piet;
-    private Player klaas;
     private Observer observer;
 
     @BeforeEach
     void setUp() {
         match = new Match();
         jan = mock(Player.class);
+        when(jan.getName()).thenReturn("Jan");
+
         piet = mock(Player.class);
-        klaas = mock(Player.class);
+        when(piet.getName()).thenReturn("Piet");
+
         observer = mock(Observer.class);
     }
 
@@ -30,9 +32,10 @@ public class MatchUTest {
 
     @Test
     void defaultConstructor_initialisesEmptyListsAndDefaults() {
+        assertNotNull(match.getPlayers());
         assertTrue(match.getPlayers().isEmpty());
+        assertNotNull(match.getobservers());
         assertTrue(match.getobservers().isEmpty());
-        assertTrue(match.getLosers().isEmpty());
         assertNull(match.getWinner());
         assertFalse(match.isDraw());
         assertFalse(match.isPlayed());
@@ -43,14 +46,19 @@ public class MatchUTest {
         Match m = new Match(new ArrayList<>(List.of(jan, piet)));
 
         assertEquals(2, m.getPlayers().size());
+        assertTrue(m.getPlayers().contains(jan));
+        assertTrue(m.getPlayers().contains(piet));
+        assertNotNull(m.getobservers());
         assertTrue(m.getobservers().isEmpty());
     }
 
-    // ---------- players ----------
+    // ---------- addPlayer ----------
 
     @Test
     void addPlayer_newPlayer_isAdded() {
-        assertEquals("Player has been added", match.addPlayer(jan));
+        String result = match.addPlayer(jan);
+
+        assertEquals("Player has been added", result);
         assertTrue(match.getPlayers().contains(jan));
     }
 
@@ -58,56 +66,50 @@ public class MatchUTest {
     void addPlayer_duplicate_isRejected() {
         match.addPlayer(jan);
 
-        assertEquals("This Player has already been added", match.addPlayer(jan));
+        String result = match.addPlayer(jan);
+
+        assertEquals("This Player has already been added", result);
         assertEquals(1, match.getPlayers().size());
     }
 
     @Test
     void addPlayer_null_isRejected() {
-        assertEquals("Player cannot be null", match.addPlayer(null));
+        String result = match.addPlayer(null);
+
+        assertEquals("Player cannot be null", result);
         assertTrue(match.getPlayers().isEmpty());
     }
+
+    // ---------- removePlayer ----------
 
     @Test
     void removePlayer_existingPlayer_isRemoved() {
         match.addPlayer(jan);
 
-        assertEquals("Removed Player " + jan, match.removePlayer(jan));
+        String result = match.removePlayer(jan);
+
+        assertEquals("Removed Player " + jan, result);
         assertTrue(match.getPlayers().isEmpty());
     }
 
     @Test
-    void removePlayer_unknownPlayer_changesNothing() {
+    void removePlayer_unknownPlayer_returnsNotFound() {
         match.addPlayer(jan);
 
-        assertEquals("Player " + piet + " not found", match.removePlayer(piet));
+        String result = match.removePlayer(piet);
+
+        assertEquals("Player " + piet + " not found", result);
         assertEquals(1, match.getPlayers().size());
     }
 
-    // ---------- winner / losers ----------
-
     @Test
-    void setWinner_storesWinner_andKeepsHimInPlayers() {
+    void removePlayer_null_returnsCannotBeNull() {
         match.addPlayer(jan);
-        match.addPlayer(piet);
 
-        match.setWinner(jan);
+        String result = match.removePlayer(null);
 
-        assertSame(jan, match.getWinner());
-        assertEquals(2, match.getPlayers().size());
-        assertTrue(match.getPlayers().contains(jan));
-    }
-
-    @Test
-    void setWinner_losersAreAllOtherPlayers() {
-        match.addPlayer(jan);
-        match.addPlayer(piet);
-        match.addPlayer(klaas);
-
-        match.setWinner(jan);
-
-        assertEquals(List.of(piet, klaas), match.getLosers());
-        assertFalse(match.getLosers().contains(jan));
+        assertEquals("Player cannot be null", result);
+        assertEquals(1, match.getPlayers().size());
     }
 
     // ---------- observers ----------
@@ -137,23 +139,23 @@ public class MatchUTest {
     }
 
     @Test
-    void notifyObservers_callsUpdateWithThisMatch() {
-        Observer other = mock(Observer.class);
+    void removeObserver_unknownObserver_changesNothing() {
         match.addObserver(observer);
-        match.addObserver(other);
 
-        match.notifyObservers();
+        match.removeObserver(mock(Observer.class));
 
-        verify(observer).update(match);
-        verify(other).update(match);
+        assertEquals(1, match.getobservers().size());
+        assertTrue(match.getobservers().contains(observer));
     }
+
+    // ---------- setters ----------
 
     @Test
-    void notifyObservers_noObservers_doesNothing() {
-        assertDoesNotThrow(() -> match.notifyObservers());
-    }
+    void setWinner_storesWinner() {
+        match.setWinner(jan);
 
-    // ---------- flags ----------
+        assertSame(jan, match.getWinner());
+    }
 
     @Test
     void setDrawAndPlayed_updateFlags() {

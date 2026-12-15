@@ -7,11 +7,11 @@ public class Round {
     private int number;
     private List<Match> matches;
 
-    public Round(int number){
+    Round(int number){
         this.number = number;
         this.matches = new ArrayList<>();
     }
-    public Round(int number, List<Match> matches){
+    Round(int number, List<Match> matches){
         this.number = number;
         this.matches = matches;
     }
