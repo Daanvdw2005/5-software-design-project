@@ -23,7 +23,7 @@ public class MatchUTest {
         jan = mock(Player.class);
         piet = mock(Player.class);
         klaas = mock(Player.class);
-        observer = mock(Observer.class);
+        observer = mock(MatchObserver.class);
     }
 
     // ---------- constructors ----------
