@@ -44,6 +44,7 @@ public class RoundView extends BorderPane implements PropertyChangeListener {
         setTop(createTopBar());
         setLeft(createRoundsPanel());
         setCenter(createMatchesPanel());
+        setBottom(createResultBar());
 
         repository.addPropertyChangeListener(this);
         refresh();
@@ -112,6 +113,31 @@ public class RoundView extends BorderPane implements PropertyChangeListener {
         return panel;
     }
 
+    private HBox createResultBar() {
+        showNames(winnerBox, Player::getName);
+
+        Button winnerButton = new Button("Set winner");
+        winnerButton.setOnAction(e -> run(() ->
+                controller.setWinner(selectedTournament(), selectedMatch(), winnerBox.getValue())));
+
+        Button drawButton = new Button("Draw");
+        drawButton.setOnAction(e -> run(() ->
+                controller.setDraw(selectedTournament(), selectedMatch())));
+
+        matchList.getSelectionModel().selectedItemProperty().addListener((obs, oldMatch, match) -> {
+            if (match == null) {
+                winnerBox.getItems().clear();
+            } else {
+                winnerBox.getItems().setAll(match.getPlayers());
+            }
+        });
+
+        HBox bar = new HBox(10, new Label("Winner"), winnerBox, winnerButton, drawButton);
+        bar.setAlignment(Pos.CENTER_LEFT);
+        bar.setPadding(new Insets(10, 0, 0, 0));   // 10 pixels ruimte bovenaan
+        return bar;
+    }
+
     private void refresh() {
         Tournament selected = selectedTournament();
         Round selectedRound = roundList.getSelectionModel().getSelectedItem();
@@ -146,6 +172,10 @@ public class RoundView extends BorderPane implements PropertyChangeListener {
 
     private Tournament selectedTournament() {
         return tournamentBox.getSelectionModel().getSelectedItem();
+    }
+
+    private Match selectedMatch() {
+        return matchList.getSelectionModel().getSelectedItem();
     }
 
     private String describeMatch(Match match) {
