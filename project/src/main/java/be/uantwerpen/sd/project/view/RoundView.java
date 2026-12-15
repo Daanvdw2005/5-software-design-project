@@ -141,6 +141,7 @@ public class RoundView extends BorderPane implements PropertyChangeListener {
     private void refresh() {
         Tournament selected = selectedTournament();
         Round selectedRound = roundList.getSelectionModel().getSelectedItem();
+        int selectedMatchIndex = matchList.getSelectionModel().getSelectedIndex();
 
         tournamentBox.getItems().setAll(controller.getTournaments());
         if (selected != null && tournamentBox.getItems().contains(selected)) {
@@ -152,6 +153,10 @@ public class RoundView extends BorderPane implements PropertyChangeListener {
                     .filter(r -> r.getNumber() == selectedRound.getNumber())
                     .findFirst()
                     .ifPresent(r -> roundList.getSelectionModel().select(r));
+        }
+
+        if (selectedMatchIndex >= 0 && selectedMatchIndex < matchList.getItems().size()) {
+            matchList.getSelectionModel().select(selectedMatchIndex);
         }
     }
 
