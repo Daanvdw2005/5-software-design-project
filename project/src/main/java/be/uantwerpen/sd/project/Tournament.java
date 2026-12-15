@@ -1,7 +1,5 @@
 package be.uantwerpen.sd.project;
 
-import be.uantwerpen.sd.project.Observers.Observer;
-import be.uantwerpen.sd.project.Observers.Subject;
 import be.uantwerpen.sd.project.Observers.TournamentObserver;
 import be.uantwerpen.sd.project.Observers.TournamentSubject;
 import be.uantwerpen.sd.project.PairingStrat.PairingResult;

@@ -4,12 +4,12 @@ import be.uantwerpen.sd.project.Match;
 import be.uantwerpen.sd.project.Player;
 import be.uantwerpen.sd.project.ScoringRule;
 import be.uantwerpen.sd.project.Tournament;
-import be.uantwerpen.sd.project.Observers.Observer;
+import be.uantwerpen.sd.project.Observers.MatchObserver;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class StandingCalculator implements Observer {
+public class StandingCalculator implements MatchObserver {
     private Tournament tournament;
     private ScoringRule scoringRule;
     private List<Standing> standings;

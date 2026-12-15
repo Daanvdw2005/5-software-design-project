@@ -1,11 +1,8 @@
 package be.uantwerpen.sd.project.Standing;
 
-import be.uantwerpen.sd.project.Match;
-import be.uantwerpen.sd.project.Observers.Observer;
 import be.uantwerpen.sd.project.Observers.TournamentObserver;
 import be.uantwerpen.sd.project.Player;
 import be.uantwerpen.sd.project.Tournament;
-import be.uantwerpen.sd.project.repository.Repository;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,6 +1,6 @@
 package be.uantwerpen.sd.project;
 
-import be.uantwerpen.sd.project.Observers.Observer;
+import be.uantwerpen.sd.project.Observers.MatchObserver;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -15,7 +15,7 @@ public class MatchUTest {
     private Player jan;
     private Player piet;
     private Player klaas;
-    private Observer observer;
+    private MatchObserver observer;
 
     @BeforeEach
     void setUp() {
@@ -138,7 +138,7 @@ public class MatchUTest {
 
     @Test
     void notifyObservers_callsUpdateWithThisMatch() {
-        Observer other = mock(Observer.class);
+        MatchObserver other = mock(MatchObserver.class);
         match.addObserver(observer);
         match.addObserver(other);
 

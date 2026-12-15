@@ -1,17 +1,17 @@
 package be.uantwerpen.sd.project;
 
-import be.uantwerpen.sd.project.Observers.Observer;
-import be.uantwerpen.sd.project.Observers.Subject;
+import be.uantwerpen.sd.project.Observers.MatchObserver;
+import be.uantwerpen.sd.project.Observers.MatchSubject;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class Match implements Subject {
+public class Match implements MatchSubject {
     private List<Player> players;
     private Player winner;
     private boolean draw = false;
     private boolean played =  false;
-    private List<Observer> observers = new ArrayList<>();
+    private List<MatchObserver> observers = new ArrayList<>();
 
     Match(){
         this.players = new ArrayList<>();
@@ -38,7 +38,7 @@ public class Match implements Subject {
     public boolean isPlayed() {
         return this.played;
     }
-    public List<Observer> getobservers(){
+    public List<MatchObserver> getobservers(){
         return this.observers;
     }
 
@@ -51,14 +51,14 @@ public class Match implements Subject {
     }
 
     //Observer
-    public String addObserver(Observer o){
+    public String addObserver(MatchObserver o){
         return ListUtils.addItem(this.observers,o,"Observer",false);
     }
-    public String removeObserver(Observer o){
+    public String removeObserver(MatchObserver o){
         return ListUtils.removeItem(this.observers,o,"Observer");
     }
     public void notifyObservers(){
-        for(Observer o : this.observers){
+        for(MatchObserver o : this.observers){
             o.update(this);
         }
     }
