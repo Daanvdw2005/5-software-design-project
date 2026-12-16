@@ -177,7 +177,10 @@ public class TournamentsView extends BorderPane implements PropertyChangeListene
         Button clearButton = new Button("Clear");
         clearButton.setOnAction(e -> clearForm());
 
-        form.add(new HBox(8, addButton, updateButton, deleteButton, clearButton), 0, 3, 4, 1);
+        Button demoButton = new Button("Load demo data");
+        demoButton.setOnAction(e -> run(() -> controller.loadDemoData()));
+
+        form.add(new HBox(8, addButton, updateButton, deleteButton, clearButton, demoButton), 0, 3, 4, 1);
         return form;
     }
 
