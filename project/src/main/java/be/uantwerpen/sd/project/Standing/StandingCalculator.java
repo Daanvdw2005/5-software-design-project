@@ -1,9 +1,6 @@
 package be.uantwerpen.sd.project.Standing;
 
-import be.uantwerpen.sd.project.Match;
-import be.uantwerpen.sd.project.Player;
-import be.uantwerpen.sd.project.ScoringRule;
-import be.uantwerpen.sd.project.Tournament;
+import be.uantwerpen.sd.project.*;
 import be.uantwerpen.sd.project.Observers.MatchObserver;
 
 import java.util.ArrayList;
@@ -11,51 +8,61 @@ import java.util.List;
 
 public class StandingCalculator implements MatchObserver {
     private Tournament tournament;
-    private ScoringRule scoringRule;
-    private List<Standing> standings;
+    private List<Standing> standings =  new ArrayList<>();
 
-    public StandingCalculator(Tournament tournament, ScoringRule scoringRule) {
+    public StandingCalculator(Tournament tournament) {
         this.tournament = tournament;
-        this.scoringRule = scoringRule;
-        this.standings = new ArrayList<>();
-    }
-
-    private Standing getOrCreateStanding(Player player){
-        for (Standing standing : this.standings){
-            if (standing.getPlayer().equals(player)){
-                return standing;
-            }
-        }
-        Standing stand = new Standing(player,0);
-        this.standings.add(stand);
-        return  stand;
     }
 
     @Override
-    public void update(Match match) {
-        if (!match.isPlayed()) return;
-
-        Player winner = match.getWinner();
-        for (Player player : match.getPlayers()){
-            if(!this.tournament.getPlayers().contains(player)){
-                continue;
-            }
-
-            Standing standing = getOrCreateStanding(player);
-            if (match.isDraw()) {
-                standing.addResult(scoringRule.getDrawPoints(), "DRAW");
-            } else if (player.equals(winner)) {
-                standing.addResult(scoringRule.getWinPoints(), "WIN");
-            } else {
-                standing.addResult(scoringRule.getLossPoints(), "LOSE");
-            }
-        }
+    public void update() {
+        this.standings = calculate(this.tournament.getNumberOfRounds());
     }
 
     public List<Standing> getStandings(){
         return this.standings;
     }
     public List<Standing> getStandingsAfterRound(int roundNumber){
-        return this.standings;
-    } // TODO ??? wat moet ik hier nu me doen snap het niet
+        return calculate(roundNumber);
+    }
+
+    private List<Standing> calculate(int upToRound) {
+        ScoringRule rule = tournament.getGameType().getScoringRule();
+        List<Standing> result = new ArrayList<>();
+        for (Player player : tournament.getPlayers()) {
+            result.add(new Standing(player, 0));
+        }
+
+        for (Round round : tournament.getRounds()) {
+            if (round.getNumber() > upToRound) break;
+
+            for (Match match : round.getMatches()) {
+                if (!match.isPlayed()) continue;
+
+                Player winner = match.getWinner();
+                for (Player player : match.getPlayers()) {
+                    Standing standing = findStanding(result, player);
+                    if (standing == null) continue;
+
+                    if (match.isDraw()) {
+                        standing.addResult(rule.getDrawPoints(), "DRAW");
+                    } else if (player.equals(winner)) {
+                        standing.addResult(rule.getWinPoints(), "WIN");
+                    } else {
+                        standing.addResult(rule.getLossPoints(), "LOSE");
+                    }
+                }
+            }
+        }
+        return result;
+    }
+
+    private Standing findStanding(List<Standing> list, Player player) {
+        for (Standing standing : list) {
+            if (standing.getPlayer().equals(player)) {
+                return standing;
+            }
+        }
+        return null;
+    }
 }

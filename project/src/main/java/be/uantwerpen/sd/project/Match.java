@@ -59,16 +59,21 @@ public class Match implements MatchSubject {
     }
     public void notifyObservers(){
         for(MatchObserver o : this.observers){
-            o.update(this);
+            o.update();
         }
     }
 
     // Setters
     public void setWinner(Player winner) {
         this.winner = winner;
+        this.played = true;
+        this.draw = true;
+        this.notifyObservers();
     }
     public void setDraw(boolean draw) {
         this.draw = draw;
+        this.played = true;
+        this.notifyObservers();
     }
     public void setPlayed(boolean played) {
         this.played = played;
