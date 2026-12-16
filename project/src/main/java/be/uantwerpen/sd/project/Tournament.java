@@ -135,7 +135,7 @@ public class Tournament implements TournamentSubject {
 
     public List<Standing> getStandingsAfterRound(int roundNumber) {
         if (this.standingCalculator == null) {
-            return null;
+            return List.of();
         }
         return this.standingCalculator.getStandingsAfterRound(roundNumber);
     }
