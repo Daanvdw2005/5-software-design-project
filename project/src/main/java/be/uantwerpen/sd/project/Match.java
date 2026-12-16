@@ -52,23 +52,28 @@ public class Match implements MatchSubject {
 
     //Observer
     public String addObserver(MatchObserver o){
-        return ListUtils.addItem(this.observers,o,"Observer",false);
+        return ListUtils.addItem(this.observers,o,"MatchObserver",false);
     }
     public String removeObserver(MatchObserver o){
-        return ListUtils.removeItem(this.observers,o,"Observer");
+        return ListUtils.removeItem(this.observers,o,"MatchObserver");
     }
     public void notifyObservers(){
         for(MatchObserver o : this.observers){
-            o.update(this);
+            o.update();
         }
     }
 
     // Setters
     public void setWinner(Player winner) {
         this.winner = winner;
+        this.played = true;
+        this.draw = false;
+        this.notifyObservers();
     }
     public void setDraw(boolean draw) {
         this.draw = draw;
+        this.played = true;
+        this.notifyObservers();
     }
     public void setPlayed(boolean played) {
         this.played = played;

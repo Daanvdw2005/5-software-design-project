@@ -5,6 +5,7 @@ import be.uantwerpen.sd.project.Observers.TournamentSubject;
 import be.uantwerpen.sd.project.PairingStrat.PairingResult;
 import be.uantwerpen.sd.project.PairingStrat.PairingStrategy;
 import be.uantwerpen.sd.project.Standing.Standing;
+import be.uantwerpen.sd.project.Standing.StandingCalculator;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -25,6 +26,7 @@ public class Tournament implements TournamentSubject {
     private PairingStrategy pairingStrategy;
     private List<Standing> standings = new ArrayList<>();
     private List<TournamentObserver> observers = new ArrayList<>();
+    private StandingCalculator standingCalculator;
 
     Tournament() {
     }
@@ -105,12 +107,17 @@ public class Tournament implements TournamentSubject {
 
         int roundNumber = rounds.size() + 1;
 
+        if (this.standingCalculator == null) {
+            this.standingCalculator = new StandingCalculator(this);
+        }
+
         PairingResult pairingResult = pairingStrategy.getPairedPlayers(players,gameType.getMinPlayers(), gameType.getMaxPlayers(),roundNumber);
 
         List<Match> matches = new ArrayList<>();
 
         for (List<Player> group : pairingResult.groups()) {
             Match match = new Match(group);
+            match.addObserver(standingCalculator);
             matches.add(match);
         }
 
@@ -124,6 +131,13 @@ public class Tournament implements TournamentSubject {
         Round round = new Round(roundNumber, matches);
         addRound(round);
         return round;
+    }
+
+    public List<Standing> getStandingsAfterRound(int roundNumber) {
+        if (this.standingCalculator == null) {
+            return List.of();
+        }
+        return this.standingCalculator.getStandingsAfterRound(roundNumber);
     }
 
     // boolean setter with is

@@ -30,11 +30,11 @@ public class StandingsController {
             return List.of();
         }
 
-        StandingCalculator calculator = new StandingCalculator(tournament, tournament.getGameType().getScoringRule());
+        StandingCalculator calculator = new StandingCalculator(tournament);
 
         for (Round round : tournament.getRounds()) {
             for (Match match : round.getMatches()) {
-                calculator.update(match);
+                calculator.update();
             }
         }
 

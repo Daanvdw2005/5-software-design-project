@@ -144,8 +144,8 @@ public class MatchUTest {
 
         match.notifyObservers();
 
-        verify(observer).update(match);
-        verify(other).update(match);
+        verify(observer).update();
+        verify(other).update();
     }
 
     @Test
