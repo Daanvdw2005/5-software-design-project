@@ -6,12 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class NoPairing implements PairingStrategy {
-    private String name;
-    public NoPairing() {
-        this.name = "NoPairing";
-    }
+    private static final String NAME = "NoPairing";
     public String getName() {
-        return this.name;
+        return NAME;
     }
     @Override
     public PairingResult getPairedPlayers(List<Player> players, int minSize, int maxSize, int roundNumber) {
