@@ -133,6 +133,13 @@ public class Tournament implements TournamentSubject {
         return round;
     }
 
+    public List<Standing> getStandingsAfterRound(int roundNumber) {
+        if (this.standingCalculator == null) {
+            return null;
+        }
+        return this.standingCalculator.getStandingsAfterRound(roundNumber);
+    }
+
     // boolean setter with is
 
     public boolean isFinished() {
