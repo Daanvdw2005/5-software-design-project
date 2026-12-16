@@ -105,7 +105,7 @@ public class Tournament implements TournamentSubject {
 
         int roundNumber = rounds.size() + 1;
 
-        PairingResult pairingResult = pairingStrategy.getPairedPlayers(players,gameType.getMinPlayers(), gameType.getMaxPlayers());
+        PairingResult pairingResult = pairingStrategy.getPairedPlayers(players,gameType.getMinPlayers(), gameType.getMaxPlayers(),roundNumber);
 
         List<Match> matches = new ArrayList<>();
 

@@ -79,6 +79,54 @@ public class TournamentController {
         repository.removeTournament(tournament);
     }
 
+    // Fills the app with demo players and a tournament, so the flow can be tested quickly
+    public Tournament loadDemoData() {
+        for (Tournament existing : repository.findAllTournaments()) {
+            if ("Demo tournament".equals(existing.getName())) {
+                throw new IllegalArgumentException("Demo tournament is already loaded");
+            }
+        }
+
+        GameType chess = null;
+        for (GameType gameType : repository.findAllGameTypes()) {
+            if ("Chess".equals(gameType.getName())) {
+                chess = gameType;
+                break;
+            }
+        }
+        if (chess == null) {
+            throw new IllegalArgumentException("Default game type 'Chess' not found");
+        }
+
+        // Demo helper: adds fresh demo players each time the demo is loaded
+        Player alice = new Player("Alice", 1500, "Aggressive tactician", 24);
+        Player bob = new Player("Bob", 1420, "Solid positional player", 27);
+        Player carol = new Player("Carol", 1600, "Endgame specialist", 22);
+        Player dave = new Player("Dave", 1350, "Club newcomer", 29);
+        Player eve = new Player("Eve", 1480, "Fast blitz player", 25);
+
+        repository.addPlayer(alice);
+        repository.addPlayer(bob);
+        repository.addPlayer(carol);
+        repository.addPlayer(dave);
+        repository.addPlayer(eve);
+
+        Tournament tournament = new TournamentBuilder()
+                .name("Demo tournament")
+                .gameType(chess)
+                .numberOfRounds(3)
+                .pairingStrategy(new RandomPairing())
+                .player(alice)
+                .player(bob)
+                .player(carol)
+                .player(dave)
+                .player(eve)
+                .build();
+
+        repository.addTournament(tournament);
+        return tournament;
+    }
+
     //Registering players-----------------------------------------------------------
     public void addPlayerToTournament(Tournament tournament, Player player) {
         requireTournament(tournament, "Select a tournament first");
