@@ -110,7 +110,7 @@ public class Tournament implements TournamentSubject {
         if (this.standingCalculator == null) {
             this.standingCalculator = new StandingCalculator(this);
         }
-        
+
         PairingResult pairingResult = pairingStrategy.getPairedPlayers(players,gameType.getMinPlayers(), gameType.getMaxPlayers(),roundNumber);
 
         List<Match> matches = new ArrayList<>();

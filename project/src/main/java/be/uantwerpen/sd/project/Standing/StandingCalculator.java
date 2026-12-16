@@ -17,6 +17,7 @@ public class StandingCalculator implements MatchObserver {
     @Override
     public void update() {
         this.standings = calculate(this.tournament.getNumberOfRounds());
+        this.tournament.setStandings(this.standings);
     }
 
     public List<Standing> getStandings(){

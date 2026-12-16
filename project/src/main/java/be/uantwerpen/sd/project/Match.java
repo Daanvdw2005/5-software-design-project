@@ -67,7 +67,7 @@ public class Match implements MatchSubject {
     public void setWinner(Player winner) {
         this.winner = winner;
         this.played = true;
-        this.draw = true;
+        this.draw = false;
         this.notifyObservers();
     }
     public void setDraw(boolean draw) {
