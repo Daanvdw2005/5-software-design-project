@@ -31,7 +31,7 @@ public class MatchUTest {
     @Test
     void defaultConstructor_initialisesEmptyListsAndDefaults() {
         assertTrue(match.getPlayers().isEmpty());
-        assertTrue(match.getobservers().isEmpty());
+        assertTrue(match.getObservers().isEmpty());
         assertTrue(match.getLosers().isEmpty());
         assertNull(match.getWinner());
         assertFalse(match.isDraw());
@@ -43,7 +43,7 @@ public class MatchUTest {
         Match m = new Match(new ArrayList<>(List.of(jan, piet)));
 
         assertEquals(2, m.getPlayers().size());
-        assertTrue(m.getobservers().isEmpty());
+        assertTrue(m.getObservers().isEmpty());
     }
 
     // ---------- players ----------
@@ -116,15 +116,15 @@ public class MatchUTest {
     void addObserver_newObserver_isAdded() {
         match.addObserver(observer);
 
-        assertEquals(1, match.getobservers().size());
-        assertTrue(match.getobservers().contains(observer));
+        assertEquals(1, match.getObservers().size());
+        assertTrue(match.getObservers().contains(observer));
     }
 
     @Test
     void addObserver_null_isNotAdded() {
         match.addObserver(null);
 
-        assertTrue(match.getobservers().isEmpty());
+        assertTrue(match.getObservers().isEmpty());
     }
 
     @Test
@@ -133,7 +133,7 @@ public class MatchUTest {
 
         match.removeObserver(observer);
 
-        assertTrue(match.getobservers().isEmpty());
+        assertTrue(match.getObservers().isEmpty());
     }
 
     @Test

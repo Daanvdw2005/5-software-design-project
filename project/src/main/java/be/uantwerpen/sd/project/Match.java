@@ -38,7 +38,7 @@ public class Match implements MatchSubject {
     public boolean isPlayed() {
         return this.played;
     }
-    public List<MatchObserver> getobservers(){
+    public List<MatchObserver> getObservers(){
         return this.observers;
     }
 
