@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Random;
 
 public class RandomPairing implements PairingStrategy {
-    private final String name;
+    private static final String NAME = "RandomPairing";
     private final Random random;
 
     public RandomPairing() {
@@ -16,13 +16,12 @@ public class RandomPairing implements PairingStrategy {
 
     // lets tests pass a Random with a fixed seed for a predictable result
     public RandomPairing(Random random) {
-        this.name = "RandomPairing";
         this.random = random;
     }
 
     @Override
     public String getName() {
-        return this.name;
+        return NAME;
     }
 
     @Override
