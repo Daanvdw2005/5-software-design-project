@@ -1,5 +1,6 @@
 package be.uantwerpen.sd.project.view;
 
+import be.uantwerpen.sd.project.Round;
 import be.uantwerpen.sd.project.Standing.Standing;
 import be.uantwerpen.sd.project.Tournament;
 import be.uantwerpen.sd.project.controller.StandingsController;
@@ -29,6 +30,7 @@ public class StandingsView extends BorderPane implements PropertyChangeListener 
     private final Repository repository;
 
     private final ComboBox<Tournament> tournamentBox = new ComboBox<>();
+    private final ComboBox<Round> roundBox = new ComboBox<>();
     private final Label statusLabel = new Label("No tournament selected");
     private final TableView<Standing> table = new TableView<>();
 
@@ -58,15 +60,26 @@ public class StandingsView extends BorderPane implements PropertyChangeListener 
         repository.removePropertyChangeListener(this);
     }
 
-    // Step 3: tournament selector and status label
+    // Step 3: tournament selector, round selector and status label
     private HBox createTopBar() {
         tournamentBox.setPrefWidth(220);
         showNames(tournamentBox, Tournament::getName);
 
-        tournamentBox.getSelectionModel().selectedItemProperty().addListener((obs, oldTournament, selected) ->
-                showStandings(selected));
+        roundBox.setPrefWidth(150);
+        showNames(roundBox, round -> round == null ? "Current standings" : "Round " + round.getNumber());
 
-        HBox topBar = new HBox(10, new Label("Tournament"), tournamentBox, statusLabel);
+        tournamentBox.getSelectionModel().selectedItemProperty().addListener((obs, oldTournament, selected) -> {
+            updateRoundBox(selected);
+            showStandings(selected, roundBox.getValue());
+        });
+
+        roundBox.getSelectionModel().selectedItemProperty().addListener((obs, oldRound, selectedRound) ->
+                showStandings(tournamentBox.getValue(), selectedRound));
+
+        HBox topBar = new HBox(10,
+                new Label("Tournament"), tournamentBox,
+                new Label("Round"), roundBox,
+                statusLabel);
         topBar.setAlignment(Pos.CENTER_LEFT);
         topBar.setPadding(new Insets(0, 0, 10, 0));
         return topBar;
@@ -106,20 +119,47 @@ public class StandingsView extends BorderPane implements PropertyChangeListener 
     }
 
     private void refresh() {
-        Tournament selected = tournamentBox.getValue();
+        Tournament selectedTournament = tournamentBox.getValue();
+        Round selectedRound = roundBox.getValue();
+
         tournamentBox.getItems().setAll(controller.getTournaments());
-        if (selected != null && tournamentBox.getItems().contains(selected)) {
-            tournamentBox.getSelectionModel().select(selected);
+        if (selectedTournament != null && tournamentBox.getItems().contains(selectedTournament)) {
+            tournamentBox.getSelectionModel().select(selectedTournament);
         }
-        showStandings(tournamentBox.getValue());
+
+        updateRoundBox(tournamentBox.getValue());
+        if (selectedRound != null) {
+            roundBox.getItems().stream()
+                    .filter(r -> r != null && r.getNumber() == selectedRound.getNumber())
+                    .findFirst()
+                    .ifPresent(r -> roundBox.getSelectionModel().select(r));
+        }
+
+        showStandings(tournamentBox.getValue(), roundBox.getValue());
     }
 
-    private void showStandings(Tournament tournament) {
-        table.getItems().setAll(controller.getStandings(tournament));
+    private void updateRoundBox(Tournament tournament) {
+        roundBox.getItems().clear();
+        roundBox.getItems().add(null);
+        if (tournament != null) {
+            roundBox.getItems().addAll(tournament.getRounds());
+        }
+        roundBox.getSelectionModel().selectFirst();
+    }
+
+    private void showStandings(Tournament tournament, Round round) {
         if (tournament == null) {
+            table.getItems().clear();
             statusLabel.setText("No tournament selected");
-        } else {
+            return;
+        }
+
+        if (round == null) {
+            table.getItems().setAll(controller.getStandings(tournament));
             statusLabel.setText("Standings of " + tournament.getName());
+        } else {
+            table.getItems().setAll(controller.getStandingsAfterRound(tournament, round.getNumber()));
+            statusLabel.setText("Standings of " + tournament.getName() + " after Round " + round.getNumber());
         }
     }
 
@@ -133,7 +173,11 @@ public class StandingsView extends BorderPane implements PropertyChangeListener 
             @Override
             protected void updateItem(T item, boolean empty) {
                 super.updateItem(item, empty);
-                setText(empty || item == null ? "" : toName.apply(item));
+                if (empty) {
+                    setText("");
+                } else {
+                    setText(toName.apply(item));
+                }
             }
         };
     }

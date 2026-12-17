@@ -14,6 +14,7 @@ public class StandingsController {
     public StandingsController() {
         this(Repository.getInstance());
     }
+
     public StandingsController(Repository repository) {
         this.repository = repository;
     }
@@ -26,8 +27,18 @@ public class StandingsController {
         if (tournament == null) {
             return List.of();
         }
+        return sortCopy(tournament.getStandings());
+    }
 
-        List<Standing> result = new ArrayList<>(tournament.getStandings());
+    public List<Standing> getStandingsAfterRound(Tournament tournament, int roundNumber) {
+        if (tournament == null) {
+            return List.of();
+        }
+        return sortCopy(tournament.getStandingsAfterRound(roundNumber));
+    }
+
+    private List<Standing> sortCopy(List<Standing> standings) {
+        List<Standing> result = new ArrayList<>(standings);
         result.sort(Comparator.comparingInt(Standing::getPoints).reversed());
         return result;
     }
