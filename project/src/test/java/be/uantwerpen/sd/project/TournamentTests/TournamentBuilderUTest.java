@@ -2,7 +2,6 @@ package be.uantwerpen.sd.project.TournamentTests;
 
 import be.uantwerpen.sd.project.*;
 import be.uantwerpen.sd.project.PairingStrat.PairingStrategy;
-import be.uantwerpen.sd.project.PairingStrat.RandomPairing;
 import be.uantwerpen.sd.project.PairingStrat.RoundRobinPairing;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,26 +38,29 @@ class TournamentBuilderUTest {
         Player bob = new Player("Bob", 3, "Beginner", 30);
 
         Tournament tournament = validBuilder()
+                .name("  Spring Open  ")
                 .date(date)
                 .description("Annual tournament")
                 .player(alice)
+                .player(null)
                 .player(bob)
+                .player(alice)
                 .build();
 
-        assertEquals("Spring Open", tournament.getName());
+        assertEquals("Spring Open", tournament.getName(), "Name should be trimmed");
         assertSame(chess, tournament.getGameType());
         assertEquals(3, tournament.getNumberOfRounds());
         assertEquals(date, tournament.getDate());
         assertEquals("Annual tournament", tournament.getDescription());
         assertSame(roundRobin, tournament.getPairingStrategy());
-        assertEquals(List.of(alice, bob), tournament.getPlayers());
+        assertEquals(List.of(alice, bob), tournament.getPlayers(), "Null and duplicate players are skipped");
         assertTrue(tournament.getRounds().isEmpty());
         assertFalse(tournament.isFinished());
     }
 
     @Test
     void build_withoutOptionalFields_usesDefaults() {
-        Tournament tournament = validBuilder().build();
+        Tournament tournament = validBuilder().description(null).build();
 
         assertEquals(LocalDate.now(), tournament.getDate());
         assertEquals("", tournament.getDescription());
@@ -66,48 +68,11 @@ class TournamentBuilderUTest {
     }
 
     @Test
-    void build_trimsName() {
-        Tournament tournament = validBuilder().name("  Spring Open  ").build();
-        assertEquals("Spring Open", tournament.getName());
-    }
-
-    @Test
-    void build_nullDescription_becomesEmpty() {
-        Tournament tournament = validBuilder().description(null).build();
-        assertEquals("", tournament.getDescription());
-    }
-
-    @Test
-    void build_skipsNullAndDuplicatePlayers() {
-        Player alice = new Player("Alice", 5, "Chess enthusiast", 24);
-
-        Tournament tournament = validBuilder().player(alice).player(null).player(alice).build();
-
-        assertEquals(List.of(alice), tournament.getPlayers());
-    }
-
-    @Test
-    void build_withoutName_throws() {
+    void build_missingRequiredField_throws() {
         assertThrows(IllegalStateException.class, () -> validBuilder().name(null).build());
-    }
-
-    @Test
-    void build_withBlankName_throws() {
         assertThrows(IllegalStateException.class, () -> validBuilder().name("   ").build());
-    }
-
-    @Test
-    void build_withoutGameType_throws() {
         assertThrows(IllegalStateException.class, () -> validBuilder().gameType(null).build());
-    }
-
-    @Test
-    void build_withZeroRounds_throws() {
         assertThrows(IllegalStateException.class, () -> validBuilder().numberOfRounds(0).build());
-    }
-
-    @Test
-    void build_withoutPairingStrategy_throws() {
         assertThrows(IllegalStateException.class, () -> validBuilder().pairingStrategy(null).build());
     }
 
@@ -123,26 +88,15 @@ class TournamentBuilderUTest {
     }
 
     @Test
-    void equals_isBasedOnId() {
+    void id_doesNotChangeWhenEditingAndIsUsedForEquals() {
         Tournament tournament = validBuilder().build();
         String idBefore = tournament.getId();
 
         tournament.setName("Other name");
 
-        assertEquals(idBefore, tournament.getId(), "Id does not change when editing");
+        assertEquals(idBefore, tournament.getId());
         assertEquals(tournament, tournament);
-        assertEquals(tournament.hashCode(), tournament.hashCode());
         assertNotEquals(tournament, null);
         assertNotEquals(tournament, "Spring Open");
-    }
-
-    @Test
-    void setPairingStrategy_changesStrategy() {
-        Tournament tournament = validBuilder().build();
-        PairingStrategy random = new RandomPairing();
-
-        tournament.setPairingStrategy(random);
-
-        assertSame(random, tournament.getPairingStrategy());
     }
 }

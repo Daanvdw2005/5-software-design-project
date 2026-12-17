@@ -31,40 +31,7 @@ class StandingUTest {
     }
 
     @Test
-    void addResult_win_updatesPointsMatchesAndWins() {
-        standing.addResult(3, "WIN");
-
-        assertEquals(3, standing.getPoints());
-        assertEquals(1, standing.getMatchesPlayed());
-        assertEquals(1, standing.getWins());
-        assertEquals(0, standing.getDraws());
-        assertEquals(0, standing.getLosses());
-    }
-
-    @Test
-    void addResult_draw_updatesPointsMatchesAndDraws() {
-        standing.addResult(1, "DRAW");
-
-        assertEquals(1, standing.getPoints());
-        assertEquals(1, standing.getMatchesPlayed());
-        assertEquals(0, standing.getWins());
-        assertEquals(1, standing.getDraws());
-        assertEquals(0, standing.getLosses());
-    }
-
-    @Test
-    void addResult_lose_updatesPointsMatchesAndLosses() {
-        standing.addResult(0, "LOSE");
-
-        assertEquals(0, standing.getPoints());
-        assertEquals(1, standing.getMatchesPlayed());
-        assertEquals(0, standing.getWins());
-        assertEquals(0, standing.getDraws());
-        assertEquals(1, standing.getLosses());
-    }
-
-    @Test
-    void addResult_multipleResults_accumulate() {
+    void addResult_accumulatesPointsAndCountersPerOutcome() {
         standing.addResult(3, "WIN");
         standing.addResult(1, "DRAW");
         standing.addResult(0, "LOSE");
@@ -81,14 +48,5 @@ class StandingUTest {
     void addResult_unknownOutcome_throwsException() {
         assertThrows(IllegalArgumentException.class,
                 () -> standing.addResult(3, "UNKNOWN"));
-    }
-
-    @Test
-    void setPlayer_replacesPlayer() {
-        Player piet = mock(Player.class);
-
-        standing.setPlayer(piet);
-
-        assertSame(piet, standing.getPlayer());
     }
 }

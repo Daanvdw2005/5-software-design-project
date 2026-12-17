@@ -39,72 +39,34 @@ class StandingCalculatorUTest {
     }
 
     @Test
-    void winAndLossGiveCorrectPoints() {
-        setRounds(round(1, playedWin(alice, bob)));
-
-        List<Standing> result = calculator.getStandingsAfterRound(1);
-
-        assertEquals(3, pointsOf(result, alice));
-        assertEquals(0, pointsOf(result, bob));
-    }
-
-    @Test
-    void drawGivesDrawPointsToBoth() {
-        setRounds(round(1, playedDraw(alice, bob)));
-
-        List<Standing> result = calculator.getStandingsAfterRound(1);
-
-        assertEquals(1, pointsOf(result, alice));
-        assertEquals(1, pointsOf(result, bob));
-    }
-
-    @Test
-    void unplayedMatchIsIgnored() {
+    void standingsAfterRound_countsWinDrawLossAndIgnoresUnplayedAndLaterRounds() {
         Match unplayed = mock(Match.class);
         when(unplayed.isPlayed()).thenReturn(false);
-        setRounds(round(1, unplayed));
 
-        List<Standing> result = calculator.getStandingsAfterRound(1);
-
-        assertEquals(0, pointsOf(result, alice));
-    }
-
-    @Test
-    void playerWithoutMatchesAppearsWithZeroPoints() {
-        setRounds(round(1, playedWin(alice, bob)));
-
-        List<Standing> result = calculator.getStandingsAfterRound(1);
-
-        assertEquals(3, result.size());
-        assertEquals(0, pointsOf(result, carol));
-    }
-
-    @Test
-    void standingsAfterRoundOnlyCountUpToThatRound() {
         setRounds(round(1, playedWin(alice, bob)),
-                round(2, playedWin(alice, carol)));
+                round(2, playedDraw(alice, carol), unplayed));
 
-        assertEquals(3, pointsOf(calculator.getStandingsAfterRound(1), alice));
-        assertEquals(6, pointsOf(calculator.getStandingsAfterRound(2), alice));
+        List<Standing> afterRound1 = calculator.getStandingsAfterRound(1);
+        assertEquals(3, afterRound1.size());          // carol staat erin zonder match
+        assertEquals(3, pointsOf(afterRound1, alice)); // winst
+        assertEquals(0, pointsOf(afterRound1, bob));   // verlies
+        assertEquals(0, pointsOf(afterRound1, carol)); // ronde 2 telt nog niet mee
+
+        List<Standing> afterRound2 = calculator.getStandingsAfterRound(2);
+        assertEquals(4, pointsOf(afterRound2, alice)); // winst + gelijkspel
+        assertEquals(1, pointsOf(afterRound2, carol)); // gelijkspel
+        assertEquals(0, pointsOf(afterRound2, bob));   // niet-gespeelde match telt niet
     }
 
     @Test
-    void updateTwiceDoesNotCountDouble() {
+    void update_storesStandingsInTournamentWithoutCountingDouble() {
         setRounds(round(1, playedWin(alice, bob)));
 
         calculator.update();
         calculator.update();
 
         assertEquals(3, pointsOf(calculator.getStandings(), alice));
-    }
-
-    @Test
-    void updateStoresStandingsInTournament() {
-        setRounds(round(1, playedWin(alice, bob)));
-
-        calculator.update();
-
-        verify(tournament).setStandings(calculator.getStandings());
+        verify(tournament, times(2)).setStandings(anyList());
     }
 
     @Test

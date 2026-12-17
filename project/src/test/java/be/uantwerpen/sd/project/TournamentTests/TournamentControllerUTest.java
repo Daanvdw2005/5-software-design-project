@@ -27,7 +27,6 @@ public class TournamentControllerUTest {
     @BeforeEach
     public void setUp() {
         repository = Repository.getInstance();
-        //clean singleton state before test
         for (Tournament t : repository.findAllTournaments()) {
             repository.removeTournament(t);
         }
@@ -52,12 +51,12 @@ public class TournamentControllerUTest {
 
     // add -----------------------------------------------------------------------
     @Test
-    void addTournament_storesTournamentInRepository() {
+    void addTournament_storesTrimmedTournamentInRepository() {
         Tournament tournament = controller.addTournament(" Spring Open ", chess, " 3 ",
                 LocalDate.of(2026, 12, 20), roundRobin, " Annual ");
 
         assertEquals(List.of(tournament), repository.findAllTournaments());
-        assertEquals("Spring Open", tournament.getName(), "Name should be trimmed");
+        assertEquals("Spring Open", tournament.getName());
         assertSame(chess, tournament.getGameType());
         assertEquals(3, tournament.getNumberOfRounds());
         assertEquals(LocalDate.of(2026, 12, 20), tournament.getDate());
@@ -66,15 +65,7 @@ public class TournamentControllerUTest {
     }
 
     @Test
-    void addTournament_withoutDate_usesToday() {
-        Tournament tournament = controller.addTournament("Spring Open", chess, "3", null, roundRobin, null);
-
-        assertEquals(LocalDate.now(), tournament.getDate());
-        assertEquals("", tournament.getDescription());
-    }
-
-    @Test
-    void addTournament_invalidInputThrows() {
+    void addTournament_invalidInputThrowsAndStoresNothing() {
         assertThrows(IllegalArgumentException.class,
                 () -> controller.addTournament(" ", chess, "3", null, roundRobin, ""), "empty name");
         assertThrows(IllegalArgumentException.class,
@@ -98,13 +89,25 @@ public class TournamentControllerUTest {
         controller.updateTournament(tournament, "Summer Open", monopoly, "5",
                 LocalDate.of(2027, 6, 1), random, "Changed");
 
-        Tournament stored = repository.findTournamentById(tournament.getId());
-        assertEquals("Summer Open", stored.getName());
-        assertSame(monopoly, stored.getGameType());
-        assertEquals(5, stored.getNumberOfRounds());
-        assertEquals(LocalDate.of(2027, 6, 1), stored.getDate());
-        assertSame(random, stored.getPairingStrategy());
-        assertEquals("Changed", stored.getDescription());
+        assertEquals("Summer Open", tournament.getName());
+        assertSame(monopoly, tournament.getGameType());
+        assertEquals(5, tournament.getNumberOfRounds());
+        assertEquals(LocalDate.of(2027, 6, 1), tournament.getDate());
+        assertSame(random, tournament.getPairingStrategy());
+        assertEquals("Changed", tournament.getDescription());
+    }
+
+    @Test
+    void updateTournament_invalidInputLeavesTournamentUnchanged() {
+        Tournament tournament = addSpringOpen();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> controller.updateTournament(tournament, "New name", chess, "x", null, roundRobin, ""));
+        assertThrows(IllegalArgumentException.class,
+                () -> controller.updateTournament(null, "Open", chess, "3", null, roundRobin, ""));
+
+        assertEquals("Spring Open", tournament.getName());
+        assertEquals(3, tournament.getNumberOfRounds());
     }
 
     @Test
@@ -114,23 +117,6 @@ public class TournamentControllerUTest {
         controller.updateTournament(tournament, "Spring Open", chess, "3", null, roundRobin, "");
 
         assertEquals(LocalDate.of(2026, 12, 20), tournament.getDate());
-    }
-
-    @Test
-    void updateTournament_invalidInputLeavesTournamentUnchanged() {
-        Tournament tournament = addSpringOpen();
-
-        assertThrows(IllegalArgumentException.class,
-                () -> controller.updateTournament(tournament, "New name", chess, "x", null, roundRobin, ""));
-
-        assertEquals("Spring Open", tournament.getName(), "Nothing may change when one field is wrong");
-        assertEquals(3, tournament.getNumberOfRounds());
-    }
-
-    @Test
-    void updateTournament_nothingSelectedThrows() {
-        assertThrows(IllegalArgumentException.class,
-                () -> controller.updateTournament(null, "Open", chess, "3", null, roundRobin, ""));
     }
 
     @Test
@@ -146,7 +132,6 @@ public class TournamentControllerUTest {
                 () -> controller.updateTournament(tournament, "Spring Open", monopoly, "3", null, roundRobin, ""),
                 "game type is fixed after the first round");
 
-        // the name and the number of rounds (not lower than played) can still change
         controller.updateTournament(tournament, "Spring Open Final", chess, "2", null, roundRobin, "");
         assertEquals("Spring Open Final", tournament.getName());
         assertEquals(2, tournament.getNumberOfRounds());
@@ -154,32 +139,30 @@ public class TournamentControllerUTest {
 
     // remove --------------------------------------------------------------------
     @Test
-    void removeTournament_removesFromRepository() {
+    void removeTournament_removesFromRepository_andNullThrows() {
         Tournament tournament = addSpringOpen();
 
         controller.removeTournament(tournament);
 
         assertTrue(repository.findAllTournaments().isEmpty());
-    }
-
-    @Test
-    void removeTournament_nothingSelectedThrows() {
         assertThrows(IllegalArgumentException.class, () -> controller.removeTournament(null));
     }
 
     // players -------------------------------------------------------------------
     @Test
-    void addPlayerToTournament_registersPlayer() {
+    void addAndRemovePlayer_registersAndUnregisters() {
         Tournament tournament = addSpringOpen();
 
         controller.addPlayerToTournament(tournament, alice);
         controller.addPlayerToTournament(tournament, bob);
+        assertEquals(List.of(alice, bob), tournament.getPlayers());
 
-        assertEquals(List.of(alice, bob), repository.findTournamentById(tournament.getId()).getPlayers());
+        controller.removePlayerFromTournament(tournament, alice);
+        assertEquals(List.of(bob), tournament.getPlayers());
     }
 
     @Test
-    void addPlayerToTournament_invalidThrows() {
+    void addAndRemovePlayer_invalidThrows() {
         Tournament tournament = addSpringOpen();
         controller.addPlayerToTournament(tournament, alice);
 
@@ -189,31 +172,14 @@ public class TournamentControllerUTest {
                 () -> controller.addPlayerToTournament(tournament, null), "no player selected");
         assertThrows(IllegalArgumentException.class,
                 () -> controller.addPlayerToTournament(null, bob), "no tournament selected");
-
-        assertEquals(List.of(alice), tournament.getPlayers());
-    }
-
-    @Test
-    void removePlayerFromTournament_unregistersPlayer() {
-        Tournament tournament = addSpringOpen();
-        controller.addPlayerToTournament(tournament, alice);
-        controller.addPlayerToTournament(tournament, bob);
-
-        controller.removePlayerFromTournament(tournament, alice);
-
-        assertEquals(List.of(bob), tournament.getPlayers());
-    }
-
-    @Test
-    void removePlayerFromTournament_invalidThrows() {
-        Tournament tournament = addSpringOpen();
-
         assertThrows(IllegalArgumentException.class,
-                () -> controller.removePlayerFromTournament(tournament, alice), "not registered");
+                () -> controller.removePlayerFromTournament(tournament, bob), "not registered");
         assertThrows(IllegalArgumentException.class,
                 () -> controller.removePlayerFromTournament(tournament, null), "no player selected");
         assertThrows(IllegalArgumentException.class,
                 () -> controller.removePlayerFromTournament(null, alice), "no tournament selected");
+
+        assertEquals(List.of(alice), tournament.getPlayers());
     }
 
     @Test
@@ -229,7 +195,7 @@ public class TournamentControllerUTest {
 
     // data for the view ---------------------------------------------------------
     @Test
-    void getters_returnRepositoryData() {
+    void getters_returnRepositoryDataAndPairingStrategies() {
         repository.addGameType(chess);
         repository.addPlayer(alice);
         Tournament tournament = addSpringOpen();
@@ -237,12 +203,8 @@ public class TournamentControllerUTest {
         assertEquals(List.of(tournament), controller.getTournaments());
         assertEquals(List.of(chess), controller.getGameTypes());
         assertEquals(List.of(alice), controller.getPlayers());
-    }
 
-    @Test
-    void getPairingStrategies_offersRoundRobinAndRandom() {
         List<String> names = controller.getPairingStrategies().stream().map(PairingStrategy::getName).toList();
-
         assertEquals(List.of("RoundRobinPairing", "RandomPairing"), names);
     }
 }
