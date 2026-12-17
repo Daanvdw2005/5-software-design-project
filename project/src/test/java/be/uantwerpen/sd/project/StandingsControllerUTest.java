@@ -127,7 +127,7 @@ class StandingsControllerUTest {
     }
 
     @Test
-    void getStandings_byeOnly_playerNotInStandings() {
+    void getStandings_byePlayerAfterMatchPlayed_inStandingsWithZeroPoints() {
         Tournament tournament = createValidTournament(3, 3);
         Round round = roundController.generateRound(tournament);
 
@@ -140,8 +140,37 @@ class StandingsControllerUTest {
         }
         assertNotNull(byePlayer);
 
+        Match realMatch = firstRealMatch(round);
+        roundController.setWinner(tournament, realMatch, realMatch.getPlayers().get(0));
+
         List<Standing> standings = controller.getStandings(tournament);
-        assertNull(standingOf(standings, byePlayer));
+        Standing byeStanding = standingOf(standings, byePlayer);
+        assertNotNull(byeStanding);
+        assertEquals(0, byeStanding.getPoints());
+        assertEquals(0, byeStanding.getMatchesPlayed());
+    }
+
+    @Test
+    void observer_setWinnerOnGeneratedMatch_updatesTournamentStandingsAutomatically() {
+        Tournament tournament = createValidTournament(3, 4);
+        Round round = tournament.generateNextRound();
+        Match match = firstRealMatch(round);
+        Player winner = match.getPlayers().get(0);
+        Player loser = match.getPlayers().get(1);
+
+        match.setWinner(winner);
+
+        List<Standing> standings = tournament.getStandings();
+        Standing winnerStanding = standingOf(standings, winner);
+        Standing loserStanding = standingOf(standings, loser);
+
+        assertNotNull(winnerStanding);
+        assertEquals(3, winnerStanding.getPoints());
+        assertEquals(1, winnerStanding.getWins());
+
+        assertNotNull(loserStanding);
+        assertEquals(0, loserStanding.getPoints());
+        assertEquals(1, loserStanding.getLosses());
     }
 
     @Test
