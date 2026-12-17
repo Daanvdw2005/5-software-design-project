@@ -45,8 +45,6 @@ public class RoundController {
         }
 
         match.setWinner(winner);
-        match.setDraw(false);
-        match.setPlayed(true);
         repository.updateTournament(tournament);
     }
 
@@ -55,7 +53,6 @@ public class RoundController {
 
         match.setWinner(null);
         match.setDraw(true);
-        match.setPlayed(true);
         repository.updateTournament(tournament);
     }
 

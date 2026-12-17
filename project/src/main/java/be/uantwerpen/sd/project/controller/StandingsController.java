@@ -1,9 +1,6 @@
 package be.uantwerpen.sd.project.controller;
 
-import be.uantwerpen.sd.project.Match;
-import be.uantwerpen.sd.project.Round;
 import be.uantwerpen.sd.project.Standing.Standing;
-import be.uantwerpen.sd.project.Standing.StandingCalculator;
 import be.uantwerpen.sd.project.Tournament;
 import be.uantwerpen.sd.project.repository.Repository;
 
@@ -30,15 +27,7 @@ public class StandingsController {
             return List.of();
         }
 
-        StandingCalculator calculator = new StandingCalculator(tournament);
-
-        for (Round round : tournament.getRounds()) {
-            for (Match match : round.getMatches()) {
-                calculator.update();
-            }
-        }
-
-        List<Standing> result = new ArrayList<>(calculator.getStandings());
+        List<Standing> result = new ArrayList<>(tournament.getStandings());
         result.sort(Comparator.comparingInt(Standing::getPoints).reversed());
         return result;
     }
