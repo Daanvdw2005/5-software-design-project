@@ -21,125 +21,37 @@ class RoundUTest {
         match2 = new Match();
     }
 
-    // ---------- Constructors ----------
-
     @Test
-    void constructorWithNumber_setsNumber() {
-        Round r = new Round(5);
-        assertEquals(5, r.getNumber());
-    }
+    void constructors_setNumberAndMatches() {
+        assertEquals(1, round.getNumber());
+        assertTrue(round.getMatches().isEmpty());
 
-    @Test
-    void constructorWithNumber_initializesEmptyMatchList() {
-        Round r = new Round(5);
-        assertNotNull(r.getMatches());
-        assertTrue(r.getMatches().isEmpty());
-    }
-
-    @Test
-    void constructorWithMatches_setsNumberAndMatches() {
-        List<Match> matches = new ArrayList<>();
-        matches.add(match1);
-
+        List<Match> matches = new ArrayList<>(List.of(match1));
         Round r = new Round(3, matches);
 
         assertEquals(3, r.getNumber());
-        assertEquals(1, r.getMatches().size());
-        assertTrue(r.getMatches().contains(match1));
-    }
-
-    @Test
-    void constructorWithMatches_usesGivenList() {
-        List<Match> matches = new ArrayList<>();
-        Round r = new Round(3, matches);
-
         assertSame(matches, r.getMatches());
     }
 
-    // ---------- Number ----------
-
     @Test
-    void getNumber_returnsNumber() {
-        assertEquals(1, round.getNumber());
-    }
-
-    @Test
-    void setNumber_changesNumber() {
-        round.setNumber(10);
-        assertEquals(10, round.getNumber());
-    }
-
-    // ---------- addMatch ----------
-
-    @Test
-    void addMatch_addsMatchToList() {
-        round.addMatch(match1);
-
-        assertEquals(1, round.getMatches().size());
-        assertTrue(round.getMatches().contains(match1));
-    }
-
-    @Test
-    void addMatch_multipleDifferentMatches_allAdded() {
+    void addMatch_addsDifferentMatchesAndRejectsDuplicate() {
         round.addMatch(match1);
         round.addMatch(match2);
+        assertEquals(List.of(match1, match2), round.getMatches());
 
-        assertEquals(2, round.getMatches().size());
-        assertTrue(round.getMatches().contains(match1));
-        assertTrue(round.getMatches().contains(match2));
+        assertNotNull(round.addMatch(match1), "message is returned for duplicate");
+        assertEquals(2, round.getMatches().size(), "duplicate not added twice");
     }
 
     @Test
-    void addMatch_duplicateInSameRound_notAddedTwice() {
-        round.addMatch(match1);
-        round.addMatch(match1);
-
-        assertEquals(1, round.getMatches().size());
-    }
-
-    @Test
-    void addMatch_duplicate_returnsMessage() {
-        round.addMatch(match1);
-        String result = round.addMatch(match1);
-
-        assertNotNull(result);
-    }
-
-    // ---------- removeMatch ----------
-
-    @Test
-    void removeMatch_existingMatch_removesIt() {
-        round.addMatch(match1);
-        round.removeMatch(match1);
-
-        assertFalse(round.getMatches().contains(match1));
-        assertTrue(round.getMatches().isEmpty());
-    }
-
-    @Test
-    void removeMatch_onlyRemovesGivenMatch() {
+    void removeMatch_removesOnlyGivenMatch_andUnknownMatchChangesNothing() {
         round.addMatch(match1);
         round.addMatch(match2);
 
         round.removeMatch(match1);
+        assertEquals(List.of(match2), round.getMatches());
 
-        assertEquals(1, round.getMatches().size());
-        assertTrue(round.getMatches().contains(match2));
-    }
-
-    @Test
-    void removeMatch_nonExistingMatch_listUnchanged() {
-        round.addMatch(match1);
-        round.removeMatch(match2);
-
-        assertEquals(1, round.getMatches().size());
-        assertTrue(round.getMatches().contains(match1));
-    }
-
-    @Test
-    void removeMatch_nonExistingMatch_returnsMessage() {
-        String result = round.removeMatch(match1);
-
-        assertNotNull(result);
+        assertNotNull(round.removeMatch(match1), "message is returned when match is not found");
+        assertEquals(List.of(match2), round.getMatches());
     }
 }

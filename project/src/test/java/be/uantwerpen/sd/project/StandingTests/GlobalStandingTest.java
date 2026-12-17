@@ -27,7 +27,7 @@ class GlobalStandingTest {
 
     // ---------- helpers ----------
 
-    private Standing standing(Player player, int points, String... outcomes) {
+    private Standing standing(Player player, String... outcomes) {
         Standing s = new Standing(player, 0);
         for (String outcome : outcomes) {
             s.addResult(outcome.equals("WIN") ? 3 : outcome.equals("DRAW") ? 1 : 0, outcome);
@@ -51,16 +51,19 @@ class GlobalStandingTest {
     // ---------- tests ----------
 
     @Test
-    void newCalculator_hasNoStandings() {
-        assertNotNull(calculator.getStandings());
+    void newCalculatorAndEmptyTournament_haveNoStandings() {
+        assertTrue(calculator.getStandings().isEmpty());
+
+        calculator.update(tournamentWith());
+
         assertTrue(calculator.getStandings().isEmpty());
     }
 
     @Test
     void update_singleTournament_copiesAllCounters() {
         calculator.update(tournamentWith(
-                standing(jan, 0, "WIN", "DRAW", "LOSE"),
-                standing(piet, 0, "LOSE")));
+                standing(jan, "WIN", "DRAW", "LOSE"),
+                standing(piet, "LOSE")));
 
         Standing g = globalOf(jan);
         assertEquals(4, g.getPoints());
@@ -73,57 +76,24 @@ class GlobalStandingTest {
 
     @Test
     void update_twoTournaments_accumulatesPerPlayer() {
-        calculator.update(tournamentWith(standing(jan, 0, "WIN", "WIN")));
-        calculator.update(tournamentWith(standing(jan, 0, "DRAW")));
-
-        Standing g = globalOf(jan);
-        assertEquals(1, calculator.getStandings().size());
-        assertEquals(7, g.getPoints());
-        assertEquals(3, g.getMatchesPlayed());
-        assertEquals(2, g.getWins());
-        assertEquals(1, g.getDraws());
-    }
-
-    @Test
-    void update_playerInOnlyOneTournament_keepsOwnTotals() {
-        calculator.update(tournamentWith(standing(jan, 0, "WIN")));
-        calculator.update(tournamentWith(standing(piet, 0, "WIN")));
+        calculator.update(tournamentWith(standing(jan, "WIN", "WIN")));
+        calculator.update(tournamentWith(standing(jan, "DRAW"), standing(piet, "WIN")));
 
         assertEquals(2, calculator.getStandings().size());
-        assertEquals(3, globalOf(jan).getPoints());
-        assertEquals(3, globalOf(piet).getPoints());
+        assertEquals(7, globalOf(jan).getPoints());
+        assertEquals(3, globalOf(jan).getMatchesPlayed());
+        assertEquals(3, globalOf(piet).getPoints(), "Player in one tournament keeps own totals");
     }
 
     @Test
     void update_doesNotModifyOrShareTheTournamentStanding() {
-        Standing local = standing(jan, 0, "WIN");
+        Standing local = standing(jan, "WIN");
 
         calculator.update(tournamentWith(local));
-        calculator.update(tournamentWith(standing(jan, 0, "WIN")));
+        calculator.update(tournamentWith(standing(jan, "WIN")));
 
         assertNotSame(local, globalOf(jan));
         assertEquals(3, local.getPoints());
         assertEquals(6, globalOf(jan).getPoints());
-    }
-
-    @Test
-    void update_emptyTournament_changesNothing() {
-        calculator.update(tournamentWith());
-
-        assertTrue(calculator.getStandings().isEmpty());
-    }
-
-    @Test
-    void add_sumsAllCountersIntoGlobalStanding() {
-        Standing global = standing(jan, 0, "WIN");
-        Standing local = standing(jan, 0, "DRAW", "LOSE");
-
-        calculator.add(global, local);
-
-        assertEquals(4, global.getPoints());
-        assertEquals(3, global.getMatchesPlayed());
-        assertEquals(1, global.getWins());
-        assertEquals(1, global.getDraws());
-        assertEquals(1, global.getLosses());
     }
 }

@@ -15,7 +15,6 @@ public class PlayerControllerUTest {
     @BeforeEach
     public void setUp() {
         repository = Repository.getInstance();
-        //clean singleton state before test
         for (Player p : repository.findAllPlayers()) {
             repository.removePlayer(p);
         }
@@ -23,36 +22,28 @@ public class PlayerControllerUTest {
     }
 
     @Test
-    void addPlayer_storesPlayerInRepository() {
-        Player player = controller.addPlayer("  Alice ", "5", "Chess enthusiast", "24");
+    void addPlayer_storesTrimmedPlayerWithEmptyDescriptionForNull() {
+        Player alice = controller.addPlayer("  Alice ", "5", "Chess enthusiast", "24");
+        Player bob = controller.addPlayer("Bob", "3", null, "30");
 
-        assertEquals(1, repository.findAllPlayers().size());
-        assertEquals("Alice", player.getName(), "Name should be trimmed");
-        assertEquals(5, player.getSkillLevel());
-        assertEquals(24, player.getAge());
-        assertEquals("Chess enthusiast", player.getDescription());
+        assertEquals(2, repository.findAllPlayers().size());
+        assertEquals("Alice", alice.getName());
+        assertEquals(5, alice.getSkillLevel());
+        assertEquals(24, alice.getAge());
+        assertEquals("Chess enthusiast", alice.getDescription());
+        assertEquals("", bob.getDescription());
     }
 
     @Test
-    void addPlayer_nullDescriptionBecomesEmpty() {
-        Player player = controller.addPlayer("Alice", "5", null, "24");
-        assertEquals("", player.getDescription());
-    }
+    void addPlayer_invalidInputThrowsAndStoresNothing() {
+        assertThrows(IllegalArgumentException.class, () -> controller.addPlayer("   ", "5", "", "24"), "blank name");
+        assertThrows(IllegalArgumentException.class, () -> controller.addPlayer(null, "5", "", "24"), "null name");
+        assertThrows(IllegalArgumentException.class, () -> controller.addPlayer("Alice", "abc", "", "24"), "skill not a number");
+        assertThrows(IllegalArgumentException.class, () -> controller.addPlayer("Alice", "-1", "", "24"), "negative skill");
+        assertThrows(IllegalArgumentException.class, () -> controller.addPlayer("Alice", "5", "", ""), "empty age");
+        assertThrows(IllegalArgumentException.class, () -> controller.addPlayer("Alice", "5", "", null), "null age");
+        assertThrows(IllegalArgumentException.class, () -> controller.addPlayer("Alice", "5", "", "-3"), "negative age");
 
-    @Test
-    void addPlayer_emptyNameThrows() {
-        assertThrows(IllegalArgumentException.class, () -> controller.addPlayer("   ", "5", "", "24"));
-        assertThrows(IllegalArgumentException.class, () -> controller.addPlayer(null, "5", "", "24"));
-        assertTrue(repository.findAllPlayers().isEmpty());
-    }
-
-    @Test
-    void addPlayer_invalidNumbersThrow() {
-        assertThrows(IllegalArgumentException.class, () -> controller.addPlayer("Alice", "abc", "", "24"));
-        assertThrows(IllegalArgumentException.class, () -> controller.addPlayer("Alice", "5", "", ""));
-        assertThrows(IllegalArgumentException.class, () -> controller.addPlayer("Alice", "5", "", null));
-        assertThrows(IllegalArgumentException.class, () -> controller.addPlayer("Alice", "-1", "", "24"));
-        assertThrows(IllegalArgumentException.class, () -> controller.addPlayer("Alice", "5", "", "-3"));
         assertTrue(repository.findAllPlayers().isEmpty());
     }
 
@@ -62,40 +53,32 @@ public class PlayerControllerUTest {
 
         controller.updatePlayer(player, "Alicia", "7", "Grandmaster", "25");
 
-        Player stored = repository.findAllPlayers().get(0);
-        assertEquals("Alicia", stored.getName());
-        assertEquals(7, stored.getSkillLevel());
-        assertEquals("Grandmaster", stored.getDescription());
-        assertEquals(25, stored.getAge());
+        assertEquals("Alicia", player.getName());
+        assertEquals(7, player.getSkillLevel());
+        assertEquals("Grandmaster", player.getDescription());
+        assertEquals(25, player.getAge());
     }
 
     @Test
-    void updatePlayer_invalidInputLeavesPlayerUnchanged() {
+    void updatePlayer_invalidInputOrNoSelection_throwsAndLeavesPlayerUnchanged() {
         Player player = controller.addPlayer("Alice", "5", "Chess enthusiast", "24");
 
         assertThrows(IllegalArgumentException.class,
                 () -> controller.updatePlayer(player, "Alicia", "7", "Grandmaster", "not a number"));
+        assertThrows(IllegalArgumentException.class,
+                () -> controller.updatePlayer(null, "Alice", "5", "", "24"), "no selection");
 
-        assertEquals("Alice", player.getName(), "No field should change when validation fails");
+        assertEquals("Alice", player.getName());
         assertEquals(5, player.getSkillLevel());
     }
 
     @Test
-    void updatePlayer_withoutSelectionThrows() {
-        assertThrows(IllegalArgumentException.class, () -> controller.updatePlayer(null, "Alice", "5", "", "24"));
-    }
-
-    @Test
-    void removePlayer_removesFromRepository() {
+    void removePlayer_removesFromRepository_andNullThrows() {
         Player player = controller.addPlayer("Alice", "5", "", "24");
 
         controller.removePlayer(player);
 
         assertTrue(controller.getPlayers().isEmpty());
-    }
-
-    @Test
-    void removePlayer_withoutSelectionThrows() {
         assertThrows(IllegalArgumentException.class, () -> controller.removePlayer(null));
     }
 }

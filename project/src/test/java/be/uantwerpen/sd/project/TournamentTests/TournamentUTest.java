@@ -1,11 +1,13 @@
 package be.uantwerpen.sd.project.TournamentTests;
 
 import be.uantwerpen.sd.project.*;
+import be.uantwerpen.sd.project.Observers.TournamentObserver;
 import be.uantwerpen.sd.project.PairingStrat.RoundRobinPairing;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 class TournamentUTest {
 
@@ -33,130 +35,113 @@ class TournamentUTest {
     // --- generateNextRound() ---
 
     @Test
-    void generateNextRound_withoutPairingStrategy_throws() {
-        Tournament tournament = baseBuilder()
-                .player(alice)
-                .player(bob)
-                .build();
-        tournament.setPairingStrategy(null);
+    void generateNextRound_invalidState_throws() {
+        Tournament noStrategy = baseBuilder().player(alice).player(bob).build();
+        noStrategy.setPairingStrategy(null);
+        assertThrows(IllegalStateException.class, noStrategy::generateNextRound, "no pairing strategy");
 
-        assertThrows(IllegalStateException.class, tournament::generateNextRound);
+        Tournament noGameType = baseBuilder().player(alice).player(bob).build();
+        noGameType.setGameType(null);
+        assertThrows(IllegalStateException.class, noGameType::generateNextRound, "no game type");
+
+        Tournament tooFewPlayers = baseBuilder().player(alice).build();
+        assertThrows(IllegalStateException.class, tooFewPlayers::generateNextRound, "fewer players than minimum");
+
+        Tournament allGenerated = baseBuilder().player(alice).player(bob).build();
+        allGenerated.generateNextRound();
+        allGenerated.generateNextRound();
+        assertThrows(IllegalStateException.class, allGenerated::generateNextRound, "all rounds already generated");
+        assertEquals(2, allGenerated.getRounds().size());
     }
 
     @Test
-    void generateNextRound_withFewerPlayersThanMinimum_throws() {
-        Tournament tournament = baseBuilder()
-                .player(alice) // chess vereist minstens 2 spelers
-                .build();
-
-        assertThrows(IllegalStateException.class, tournament::generateNextRound);
-    }
-
-    @Test
-    void generateNextRound_whenAllRoundsAlreadyGenerated_throws() {
-        Tournament tournament = baseBuilder()
-                .numberOfRounds(2)
-                .player(alice)
-                .player(bob)
-                .build();
-
-        tournament.generateNextRound();
-        tournament.generateNextRound();
-
-        assertThrows(IllegalStateException.class, tournament::generateNextRound);
-    }
-
-    @Test
-    void generateNextRound_incrementsRoundNumbersAndGrowsRoundsList() {
-        Tournament tournament = baseBuilder()
-                .numberOfRounds(2)
-                .player(alice)
-                .player(bob)
-                .build();
+    void generateNextRound_numbersAndStoresRounds() {
+        Tournament tournament = baseBuilder().player(alice).player(bob).build();
 
         Round first = tournament.generateNextRound();
-        assertEquals(1, first.getNumber());
-        assertEquals(1, tournament.getRounds().size());
-
         Round second = tournament.generateNextRound();
+
+        assertEquals(1, first.getNumber());
         assertEquals(2, second.getNumber());
-        assertEquals(2, tournament.getRounds().size());
+        assertEquals(java.util.List.of(first, second), tournament.getRounds());
     }
 
     @Test
-    void generateNextRound_withOddNumberOfPlayers_createsByeMatchWithOnePlayer() {
-        Tournament tournament = baseBuilder()
-                .player(alice)
-                .player(bob)
-                .player(charlie)
-                .build();
+    void generateNextRound_oddNumberOfPlayers_givesOneRealMatchAndOneBye() {
+        Tournament tournament = baseBuilder().player(alice).player(bob).player(charlie).build();
 
         Round round = tournament.generateNextRound();
 
-        boolean hasByeMatch = round.getMatches().stream()
-                .anyMatch(match -> match.getPlayers().size() == 1);
-
-        assertTrue(hasByeMatch, "Bij een oneven aantal spelers moet er een bye-match met 1 speler zijn");
+        assertEquals(2, round.getMatches().size());
+        assertEquals(1, round.getMatches().stream().filter(m -> m.getPlayers().size() == 1).count(), "one bye");
+        assertEquals(1, round.getMatches().stream().filter(m -> m.getPlayers().size() == 2).count(), "one real match");
     }
 
     // --- isFinished() ---
 
     @Test
-    void isFinished_whenNotAllRoundsGenerated_returnsFalse() {
-        Tournament tournament = baseBuilder()
-                .numberOfRounds(2)
-                .player(alice)
-                .player(bob)
-                .build();
+    void isFinished_onlyWhenAllRoundsGeneratedAndAllRealMatchesPlayed() {
+        Tournament tournament = baseBuilder().player(alice).player(bob).player(charlie).build();
 
         Round round1 = tournament.generateNextRound();
-        for (Match match : round1.getMatches()) {
-            match.setPlayed(true);
-        }
+        playRealMatches(round1);
+        assertFalse(tournament.isFinished(), "round 2 not generated yet");
 
-        assertFalse(tournament.isFinished());
+        Round round2 = tournament.generateNextRound();
+        assertFalse(tournament.isFinished(), "round 2 not played yet");
+
+        playRealMatches(round2);
+        assertTrue(tournament.isFinished(), "byes do not have to be played");
     }
 
+    // --- standings ---
+
     @Test
-    void isFinished_whenAllRoundsGeneratedButMatchNotPlayed_returnsFalse() {
-        Tournament tournament = baseBuilder()
-                .numberOfRounds(2)
-                .player(alice)
-                .player(bob)
-                .build();
+    void getStandingsAfterRound_emptyBeforeFirstRound_thenContainsAllPlayers() {
+        Tournament tournament = baseBuilder().player(alice).player(bob).player(charlie).build();
 
-        Round round1 = tournament.generateNextRound();
-        for (Match match : round1.getMatches()) {
-            match.setPlayed(true);
-        }
+        assertTrue(tournament.getStandingsAfterRound(1).isEmpty(), "no calculator yet");
 
-        // Ronde 2 wordt gegenereerd, maar de match blijft op played = false
         tournament.generateNextRound();
 
-        assertFalse(tournament.isFinished());
+        assertEquals(3, tournament.getStandingsAfterRound(1).size());
     }
 
+    // --- observers ---
+
     @Test
-    void isFinished_whenAllRealMatchesPlayedAndByesUnplayed_returnsTrue() {
-        Tournament tournament = baseBuilder()
-                .numberOfRounds(2)
-                .player(alice)
-                .player(bob)
-                .player(charlie) // 3 spelers -> elke ronde bevat 1 echte match en 1 bye
-                .build();
+    void notifyObservers_callsRegisteredObserversUntilRemoved() {
+        Tournament tournament = baseBuilder().build();
+        TournamentObserver observer = mock(TournamentObserver.class);
 
-        tournament.generateNextRound();
+        tournament.addObserver(observer);
+        tournament.notifyObservers();
+        verify(observer).update(tournament);
+
+        tournament.removeObserver(observer);
+        tournament.notifyObservers();
+        verify(observer, times(1)).update(tournament);
+    }
+
+    // --- encapsulation ---
+
+    @Test
+    void getPlayersAndGetRounds_returnCopies() {
+        Tournament tournament = baseBuilder().player(alice).player(bob).build();
         tournament.generateNextRound();
 
-        for (Round round : tournament.getRounds()) {
-            for (Match match : round.getMatches()) {
-                if (match.getPlayers().size() > 1) {
-                    match.setPlayed(true);
-                }
-                // Bye-match (size == 1) blijft bewust op played = false
+        tournament.getPlayers().clear();
+        tournament.getRounds().clear();
+
+        assertEquals(2, tournament.getPlayers().size());
+        assertEquals(1, tournament.getRounds().size());
+    }
+
+    private void playRealMatches(Round round) {
+        for (Match match : round.getMatches()) {
+            if (match.getPlayers().size() > 1) {
+                match.setPlayed(true);
             }
         }
-
-        assertTrue(tournament.isFinished());
     }
 }
