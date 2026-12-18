@@ -1,17 +1,15 @@
 package be.uantwerpen.sd.project.StandingTests;
 
-import be.uantwerpen.sd.project.Player;
+import be.uantwerpen.sd.project.*;
+import be.uantwerpen.sd.project.PairingStrat.RoundRobinPairing;
 import be.uantwerpen.sd.project.Standing.Standing;
 import be.uantwerpen.sd.project.Standing.TournamentStandingCalculator;
-import be.uantwerpen.sd.project.Tournament;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class GlobalStandingTest {
     private TournamentStandingCalculator calculator;
@@ -21,8 +19,8 @@ class GlobalStandingTest {
     @BeforeEach
     void setUp() {
         calculator = new TournamentStandingCalculator();
-        jan = mock(Player.class);
-        piet = mock(Player.class);
+        jan = new Player("Jan", 5, "Speler Jan", 20);
+        piet = new Player("Piet", 3, "Speler Piet", 25);
     }
 
     // ---------- helpers ----------
@@ -36,8 +34,13 @@ class GlobalStandingTest {
     }
 
     private Tournament tournamentWith(Standing... standings) {
-        Tournament t = mock(Tournament.class);
-        when(t.getStandings()).thenReturn(List.of(standings));
+        Tournament t = new TournamentBuilder()
+                .name("Test")
+                .gameType(new GameType("Chess", 2, 2, new ScoringRule(3, 1, 0), "Classic board game"))
+                .numberOfRounds(1)
+                .pairingStrategy(new RoundRobinPairing())
+                .build();
+        t.setStandings(List.of(standings));
         return t;
     }
 
