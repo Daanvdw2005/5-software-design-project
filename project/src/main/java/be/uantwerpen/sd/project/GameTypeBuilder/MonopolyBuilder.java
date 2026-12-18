@@ -21,7 +21,7 @@ public class MonopolyBuilder implements GameTypeBuilder {
     @Override
     public void buildScoringRule() {
         monopoly.setScoringRule(new ScoringRule(1,0,-1));
-    } // TODO zal nog een speciale punten geving moeten maken
+    }
     @Override
     public void buildDescription() {
         monopoly.setDescription("Standard Monopoly Rules.");
