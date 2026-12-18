@@ -45,7 +45,7 @@ Base package: `be.uantwerpen.sd.project` · Startklasse: `ViewApp`
   - **Minstens 1 integratietest** (`*IT.java` in `src/test/java/...`) die controller + model + repository doorloopt
 - **Documentatie & AI-regels:**
   - `CREDITS.md` voor externe bronnen
-  - `LLM_QUESTIONS.md` als logboek (*waarom, wanneer, waar*). Gebruik AI enkel voor pattern-uitleg en debugging; schrijf en begrijp alle code zelf.
+  - `../LLM_QUESTIONS_nl.md` als logboek (*waarom, wanneer, waar*). Gebruik AI enkel voor pattern-uitleg en debugging; schrijf en begrijp alle code zelf.
 
 ---
 
@@ -78,7 +78,7 @@ project/src/main/java/be/uantwerpen/sd/project/
 | **Domein & Data** | `Player`, `GameType` (+ `Builder`), `ScoringRule`, `Tournament` (+ `Builder`), `TournamentRepository` (Singleton + 2 predefined `GameType`s) | `Match`, `Round`, `Standing`, `PairingStrategy` (`RoundRobin`, `Random`), `ScoringStrategy`, `MatchObserver`, `StandingsCalculator` |
 | **GUI (MVC)** | `MainView`/`MainController`, `PlayersView`/`Controller`, `GameTypesView`/`Controller`, `TournamentView`/`Controller` | `RoundView`/`RoundController`, `StandingsView` |
 | **Patterns** | MVC, Singleton, Builder | Strategy, Observer |
-| **UML & Docs** | Use Case Diagram, Volledig Klassendiagram, mini-diagrammen (MVC/Singleton/Builder), `CREDITS.md` | Sequence Diagram (Observer), mini-diagrammen (Strategy/Observer), `LLM_QUESTIONS.md`, pattern-uitleg |
+| **UML & Docs** | Use Case Diagram, Volledig Klassendiagram, mini-diagrammen (MVC/Singleton/Builder), `CREDITS.md` | Sequence Diagram (Observer), mini-diagrammen (Strategy/Observer), `../LLM_QUESTIONS_nl.md`, pattern-uitleg |
 | **Tests** | Singleton multi-thread test, `TournamentBuilder` & CRUD/validatie tests (100% coverage op `Tournament` of `GameType`) | `RoundRobinPairingTest`, `RandomPairingTest`, `ScoringStrategyTest`, `StandingsCalculatorTest`, integratietest `*IT.java` |
 
 ---
@@ -134,7 +134,7 @@ public interface ScoringStrategy {
 **1. Eerst samen (in de les — ± 2 uur)**
 - Repo clonen in IntelliJ (openen via root `pom.xml`, SDK 21 verifiëren).
 - Controleren dat `mvn test` en `mvn -pl project javafx:run` bij allebei werken op een leeg JavaFX-venster in `ViewApp`.
-- Setup-PR nakijken en mergen naar `main` (`.gitignore`, `docs/`, `CREDITS.md`, `LLM_QUESTIONS.md`).
+- Setup-PR nakijken en mergen naar `main` (`.gitignore`, `docs/`, `CREDITS.md`, `../LLM_QUESTIONS_nl.md`).
 - **Samen ontwerpen in Visual Paradigm / op papier:**
   - Use Case Diagram v1 (alle functionaliteiten uit sectie 1)
   - Klassendiagram v1 + vaste methodesignatures (`Tournament`, `Player`, `GameType`, `Match`, `Round`, `PairingStrategy`, `ScoringStrategy`, `MatchObserver`).
@@ -222,7 +222,7 @@ public interface ScoringStrategy {
 - **Persoon B:**
   - Visual Paradigm: **Sequence Diagram** voor het invoeren van een resultaat (`RoundView` → `RoundController` → `Match` → `StandingsCalculator` → `Standing`), en **2 mini-klassendiagrammen** (Strategy, Observer) → PNG in `docs/`
   - Pattern-verantwoording uitschrijven (probleem, oplossing, waar in code, waarom logisch)
-  - `LLM_QUESTIONS.md` volledig nalopen en JaCoCo/tests finaal draaien
+  - `../LLM_QUESTIONS_nl.md` volledig nalopen en JaCoCo/tests finaal draaien
 
 **3. Minstens 2 dagen vóór de deadline samen**
 - Laatste `mvn test` / `mvn verify` check en app-walkthrough van begin tot eind.
@@ -240,4 +240,4 @@ public interface ScoringStrategy {
 - [ ] **5 Patterns:** MVC, Singleton (thread-safe), Observer (buiten MVC), Builder, Strategy
 - [ ] **UML in `docs/`:** 1 Use Case Diagram, 1 volledig Klassendiagram, 5 mini-klassendiagrammen, 1 Sequence Diagram
 - [ ] **Tests:** `mvn test` groen, Singleton multi-thread test, volledige coverage op ≥ 1 belangrijke klasse, ≥ 1 integratietest (`*IT.java`)
-- [ ] **Git & Logs:** feature branches + PR's gebruikt, `CREDITS.md` en `LLM_QUESTIONS.md` compleet
+- [ ] **Git & Logs:** feature branches + PR's gebruikt, `CREDITS.md` en `../LLM_QUESTIONS_nl.md` compleet
