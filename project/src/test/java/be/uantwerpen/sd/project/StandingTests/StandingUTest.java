@@ -6,7 +6,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
 
 class StandingUTest {
     private Player jan;
@@ -14,7 +13,7 @@ class StandingUTest {
 
     @BeforeEach
     void setUp() {
-        jan = mock(Player.class);
+        jan = new Player("Jan", 5, "Speler Jan", 20);
         standing = new Standing(jan, 0);
     }
 

@@ -3,11 +3,14 @@ package be.uantwerpen.sd.project.TournamentTests;
 import be.uantwerpen.sd.project.*;
 import be.uantwerpen.sd.project.Observers.TournamentObserver;
 import be.uantwerpen.sd.project.PairingStrat.RoundRobinPairing;
+import be.uantwerpen.sd.project.Standing.Standing;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 class TournamentUTest {
 
@@ -63,7 +66,7 @@ class TournamentUTest {
 
         assertEquals(1, first.getNumber());
         assertEquals(2, second.getNumber());
-        assertEquals(java.util.List.of(first, second), tournament.getRounds());
+        assertEquals(List.of(first, second), tournament.getRounds());
     }
 
     @Test
@@ -107,20 +110,47 @@ class TournamentUTest {
         assertEquals(3, tournament.getStandingsAfterRound(1).size());
     }
 
+    @Test
+    void getStandingsAfterRound_countsOnlyRoundsUpToN() {
+        Tournament tournament = baseBuilder().player(alice).player(bob).build();
+        win(tournament.generateNextRound().getMatches().get(0), alice);
+        win(tournament.generateNextRound().getMatches().get(0), alice);
+
+        assertEquals(3, pointsOf(tournament.getStandingsAfterRound(1), alice));
+        assertEquals(6, pointsOf(tournament.getStandingsAfterRound(2), alice));
+    }
+
+    @Test
+    void playedMatch_updatesTournamentStandingsThroughObserver() {
+        Tournament tournament = baseBuilder().player(alice).player(bob).build();
+        Round round = tournament.generateNextRound();
+
+        win(round.getMatches().get(0), alice);
+
+        assertEquals(3, pointsOf(tournament.getStandings(), alice));
+        assertEquals(0, pointsOf(tournament.getStandings(), bob));
+    }
+
     // --- observers ---
 
     @Test
     void notifyObservers_callsRegisteredObserversUntilRemoved() {
         Tournament tournament = baseBuilder().build();
-        TournamentObserver observer = mock(TournamentObserver.class);
+        List<Tournament> received = new ArrayList<>();
+        TournamentObserver observer = new TournamentObserver() {
+            @Override
+            public void update(Tournament t) {
+                received.add(t);
+            }
+        };
 
         tournament.addObserver(observer);
         tournament.notifyObservers();
-        verify(observer).update(tournament);
+        assertEquals(List.of(tournament), received);
 
         tournament.removeObserver(observer);
         tournament.notifyObservers();
-        verify(observer, times(1)).update(tournament);
+        assertEquals(1, received.size(), "removed observer is not called again");
     }
 
     // --- encapsulation ---
@@ -137,11 +167,28 @@ class TournamentUTest {
         assertEquals(1, tournament.getRounds().size());
     }
 
+    // ---------- hulpmethodes ----------
+
     private void playRealMatches(Round round) {
         for (Match match : round.getMatches()) {
             if (match.getPlayers().size() > 1) {
                 match.setPlayed(true);
             }
         }
+    }
+
+    // enige plek die van Match afhangt: pas aan als je setters anders heten
+    private void win(Match match, Player winner) {
+        match.setWinner(winner);
+        match.setDraw(false);
+        match.setPlayed(true);
+    }
+
+    private int pointsOf(List<Standing> standings, Player player) {
+        return standings.stream()
+                .filter(s -> s.getPlayer().equals(player))
+                .findFirst()
+                .orElseThrow()
+                .getPoints();
     }
 }
