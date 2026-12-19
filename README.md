@@ -21,10 +21,13 @@ The powerpoint and BB are always right. If the readme differs from them, follow 
    2) *Project Structure → Modules* → ensure modules inherit the Project SDK.  
    3) *Settings → Build Tools → Maven → Importing* → JDK for importer = **21**.
 3. **Run the app (JavaFX)**  
-   Maven panel → **project** → *Plugins* → *javafx* → double-click **`javafx:run`**  
-   (or from the terminal: `mvn -pl project javafx:run`).  
-   Do not start `ViewApp` with the green arrow: JavaFX is then only on the classpath and Java stops with
-   *"JavaFX runtime components are missing"*. Don't see *javafx*? Click *Reload All Maven Projects* first.
+   Open `project/src/main/java/be/uantwerpen/sd/project/Main.java` and click the **green arrow** next to
+   `main`.  
+   Start `Main`, not `ViewApp`: `ViewApp` extends `Application`, so Java stops with
+   *"JavaFX runtime components are missing"* when JavaFX is only on the classpath. `Main` is a small launcher
+   that avoids this check. The console warning *"Unsupported JavaFX configuration"* is harmless.  
+   Alternative: Maven panel → **project** → *Plugins* → *javafx* → double-click **`javafx:run`**
+   (or from the terminal: `./mvnw -pl project javafx:run`). Don't see *javafx*? Click *Reload All Maven Projects* first.
   
 ---
 
